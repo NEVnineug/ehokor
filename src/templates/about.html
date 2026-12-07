@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero">
+  {{ echo('phero__echo', 'light', 14, 0.9) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Пацієнтам','href':'/information/'},{'title':'Про центр','href':None}]) }}
+      <h1>Про медичний центр «Ехокор»</h1>
+      <div class="phero__lead">{% for t in about.intro %}<p>{{ t }}</p>{% endfor %}</div>
+      <div class="phero__meta"><div><svg class="icon"><use href="#i-calendar"/></svg><span>Працюємо з <b>2008</b> року</span></div><div><svg class="icon"><use href="#i-shield"/></svg><span>{{ C.license }}</span></div></div>
+    </div>
+    {% if p.image %}<div class="phero__img"><img src="{{ img(p.image) }}" alt="Медичний центр Ехокор" width="1024" height="576" fetchpriority="high"></div>{% endif %}
+  </div>
+</section>
+{% if about.quote %}
+<section class="section section--tight">
+  <div class="container"><figure style="margin:0;max-width:900px">
+    <blockquote style="margin:0;font:600 clamp(22px,2.6vw,32px)/1.35 var(--f-display);color:var(--ink);letter-spacing:-.01em">«{{ about.quote }}»</blockquote>
+    <figcaption style="margin-top:14px;color:var(--muted)">— Герофіл</figcaption>
+  </figure></div>
+</section>
+{% endif %}
+<section class="section section--soft">
+  <div class="container">
+    <div class="head"><div class="head__text"><span class="kicker">Наша унікальність</span><h2>{{ about.unique_title or 'В чому наша унікальність?' }}</h2></div></div>
+    <ul class="why__list" style="list-style:none">
+      {% for it in about.unique %}<li class="why__item reveal"><svg class="icon icon--lg" style="color:var(--action);margin-bottom:14px"><use href="#i-check"/></svg><p style="font-size:16.5px">{{ it|safe }}</p></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+<section class="section">
+  <div class="container about">
+    <div class="about__text">
+      <h2>Приватна медицина, що цінує ваш час</h2>
+      {% for t in about.outro %}<p>{{ t }}</p>{% endfor %}
+      <p style="margin-top:26px"><button class="btn btn--primary btn--lg" type="button" data-open="booking"><svg class="icon"><use href="#i-calendar"/></svg>Записатися на прийом</button></p>
+    </div>
+    <div class="gallery">{% for ph in photos[:3] %}<img src="{{ img(ph) }}" alt="Медичний центр Ехокор" loading="lazy" width="600" height="400">{% endfor %}</div>
+  </div>
+</section>
+{% if about.videos %}
+<section class="section section--tight">
+  <div class="container">
+    <h2 style="margin-bottom:24px">Відео про центр</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+      {% for v in about.videos %}<button class="yt" type="button" data-yt="{{ v }}" aria-label="Відтворити відео"><span class="yt__inner"><span class="yt__play"><svg class="icon icon--fill icon--lg"><use href="#i-play"/></svg></span><span>Дивитися відео</span></span></button>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{{ ui.why_section(soft=True) }}
+<section class="section section--tight">
+  <div class="container">
+    <div class="head"><div class="head__text"><h2>Партнери</h2></div><a class="link-arrow" href="{{ u('/information/partners/') }}">Усі партнери<svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    <div class="partners">{% for pt in partners[:4] %}<a class="partner" href="{{ pt.href }}" target="_blank" rel="noopener"><div class="partner__logo">{% if pt.logo %}<img src="{{ img(pt.logo) }}" alt="" loading="lazy">{% endif %}</div><b>{{ pt.name }}</b></a>{% endfor %}</div>
+  </div>
+</section>
+{{ ui.booking_section() }}
+{% endblock %}

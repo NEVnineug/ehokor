@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 1.1) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Ціни','href':None}]) }}
+      <h1>Ціни на послуги</h1>
+      <div class="phero__lead"><p>Вартість консультацій, діагностики та УЗД медичного центру «Ехокор».</p></div>
+      <div class="price-note" style="margin-top:22px;max-width:680px"><svg class="icon icon--lg"><use href="#i-info"/></svg><p><b>Оновлюємо ціни.</b> Актуальну вартість послуг підкажемо телефоном <a href="{{ C.phone1_href }}" class="nowrap">{{ C.phone1 }}</a> або в повідомленнях. Дякуємо за розуміння!</p></div>
+    </div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container prices-layout">
+    <nav class="pnav" aria-label="Категорії цін" data-pnav>
+      {% for g in groups %}<a href="#{{ g.id }}">{{ g.title }}</a>{% endfor %}
+    </nav>
+    <div>
+      <div class="psearch"><svg class="icon"><use href="#i-search"/></svg><label class="sr-only" for="price-q">Пошук послуги</label><input class="input" id="price-q" type="search" placeholder="Знайти послугу: наприклад, «ЕЕГ» або «щитоподібна»" data-price-search></div>
+      {% for g in groups %}
+      <section class="pgroup" id="{{ g.id }}" data-pgroup>
+        <div class="pgroup__head"><h2>{{ g.title }}</h2><button class="btn btn--soft btn--sm" type="button" data-open="booking" data-ctx="{{ g.title }}">Записатися</button></div>
+        {{ ui.price_table(g) }}
+      </section>
+      {% endfor %}
+      <p class="search__empty" data-price-empty hidden>Нічого не знайдено. Зателефонуйте — підкажемо: <a href="{{ C.phone1_href }}">{{ C.phone1 }}</a></p>
+      <div class="callout callout--info" style="margin-top:8px"><svg class="icon icon--lg"><use href="#i-percent"/></svg><p><b>Пільги.</b> Для військових (за наявності УБД) на окремі види обстежень діє знижка до 65%. Також 10% знижки передбачено для дітей з інвалідністю підгрупи А, внутрішньо переміщених осіб та осіб з інвалідністю I–II груп.</p></div>
+    </div>
+  </div>
+</section>
+{{ ui.booking_section() }}
+{% endblock %}

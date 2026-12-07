@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 1.4) | safe }}
+  <div class="container phero__grid"><div>
+    {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Пацієнтам','href':None}]) }}
+    <h1>Пацієнтам</h1>
+    <div class="phero__lead"><p>Усе, що варто знати перед візитом до медичного центру «Ехокор».</p></div>
+  </div></div>
+</section>
+<section class="section section--tight"><div class="container">
+  <div class="contact-grid">
+    {% for t, d, h, i in [('Про медичний центр','Історія, підхід і команда «Ехокор».','/information/about-us/','i-home'),('Онлайн-консультація','Консультації лікарів дистанційно — в Україні та за кордоном.','/information/online-consultation/','i-video'),('Партнери','ЛНМУ, Інститут розладів сну, лабораторії та IT-партнери.','/information/partners/','i-users'),('Ціни','Повний прайс на консультації, діагностику та УЗД.','/tsiny/','i-file'),('Блог','Статті лікарів простими словами.','/blog/','i-info'),('Новини та акції','Нові послуги, графік роботи у свята.','/category/news/','i-calendar')] %}
+    <a class="ccard reveal" href="{{ u(h) }}" style="text-decoration:none;color:var(--text)"><span class="ic"><svg class="icon icon--lg"><use href="#{{ i }}"/></svg></span><h2>{{ t }}</h2><p>{{ d }}</p><span class="link-arrow" style="margin-top:auto">Перейти<svg class="icon"><use href="#i-arrow"/></svg></span></a>
+    {% endfor %}
+  </div>
+</div></section>
+{{ ui.booking_section() }}
+{% endblock %}

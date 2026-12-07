@@ -1,0 +1,127 @@
+{% macro phone_field(id, label='Номер телефону', req=True) %}
+<div class="field">
+  <label for="{{ id }}">{{ label }}{% if req %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <input class="input" id="{{ id }}" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" {% if req %}required{% endif %} data-phone>
+  <span class="field__err" role="alert">Вкажіть номер у форматі +38 0XX XXX XX XX</span>
+</div>
+{% endmacro %}
+{% macro name_field(id, label='Ваше ім’я', req=False, ph='Як до вас звертатися') %}
+<div class="field">
+  <label for="{{ id }}">{{ label }}{% if req %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <input class="input" id="{{ id }}" name="name" type="text" autocomplete="name" placeholder="{{ ph }}" {% if req %}required{% endif %}>
+  <span class="field__err" role="alert">Будь ласка, вкажіть ім’я</span>
+</div>
+{% endmacro %}
+{% macro note() %}<p class="form__note">Надсилаючи форму, ви погоджуєтеся з <a href="{{ u('/privacy-policy/') }}">політикою конфіденційності</a>. Поля з * обов’язкові.</p>{% endmacro %}
+{% macro success(title='Заявку надіслано', text='Адміністратор медичного центру зателефонує вам найближчим часом, щоб узгодити дату й час.') %}
+<div class="form-success" role="status" aria-live="polite">
+  <div class="ok"><svg class="icon icon--lg"><use href="#i-check"/></svg></div>
+  <h3 data-success-title>{{ title }}</h3>
+  <p data-success-text>{{ text }}</p>
+</div>
+{% endmacro %}
+
+<div class="modal" id="booking" aria-hidden="true">
+  <div class="modal__scrim" data-close></div>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="booking-t">
+    <button class="icon-btn modal__close" type="button" data-close aria-label="Закрити"><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="booking-t">Записатися на прийом</h2>
+    <p>Залиште контакти — адміністратор передзвонить і підбере зручний час.</p>
+    <span class="tag tag--green modal__ctx" data-ctx hidden></span>
+    <form class="form" data-form="booking" novalidate>
+      <input type="hidden" name="context" value="">
+      <input type="hidden" name="form" value="Запис на прийом">
+      {{ name_field('bk-name') }}
+      {{ phone_field('bk-phone') }}
+      <div class="field">
+        <label for="bk-dir">Напрямок або послуга</label>
+        <select class="select" id="bk-dir" name="direction">
+          <option value="">Не знаю — допоможіть обрати</option>
+          {% for d in directions %}<option>{{ d.title }}</option>{% endfor %}
+          <option>Діагностика / УЗД</option>
+          <option>Комплексне обстеження (чекап)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="bk-msg">Коментар</label>
+        <textarea class="textarea" id="bk-msg" name="comment" rows="3" placeholder="Я би хотів записатися до… Мені зручно у такий час…"></textarea>
+      </div>
+      <button class="btn btn--primary btn--lg btn--block" type="submit"><svg class="icon"><use href="#i-calendar"/></svg>Надіслати запит</button>
+      {{ note() }}
+    </form>
+    {{ success() }}
+    <div class="modal__alt">Або зателефонуйте: <a href="{{ C.phone1_href }}">{{ C.phone1 }}</a><a href="{{ C.phone2_href }}">{{ C.phone2 }}</a></div>
+  </div>
+</div>
+
+<div class="modal" id="callback" aria-hidden="true">
+  <div class="modal__scrim" data-close></div>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="cb-t">
+    <button class="icon-btn modal__close" type="button" data-close aria-label="Закрити"><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="cb-t">Замовити зворотний дзвінок</h2>
+    <p>Залиште номер — адміністратор передзвонить і відповість на запитання.</p>
+    <form class="form" data-form="callback" novalidate>
+      <input type="hidden" name="form" value="Зворотний дзвінок">
+      {{ phone_field('cb-phone') }}
+      <button class="btn btn--primary btn--lg btn--block" type="submit"><svg class="icon"><use href="#i-phone"/></svg>Передзвоніть мені</button>
+      {{ note() }}
+    </form>
+    {{ success('Дякуємо!', 'Ми передзвонимо вам найближчим часом у робочі години центру.') }}
+  </div>
+</div>
+
+<div class="modal" id="homevisit" aria-hidden="true">
+  <div class="modal__scrim" data-close></div>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="hv-t">
+    <button class="icon-btn modal__close" type="button" data-close aria-label="Закрити"><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="hv-t">Викликати лікаря додому</h2>
+    <p>Виїзні консультації кардіолога, невролога та виїзна ЕЕГ — у межах міста та за його межами. Вартість — у <a href="{{ u('/tsiny/') }}">прайсі</a>.</p>
+    <span class="tag tag--green modal__ctx" data-ctx hidden></span>
+    <form class="form" data-form="homevisit" novalidate>
+      <input type="hidden" name="context" value="">
+      <input type="hidden" name="form" value="Виклик лікаря додому">
+      {{ name_field('hv-name', 'Прізвище та ім’я', True, '') }}
+      {{ phone_field('hv-phone') }}
+      <div class="field"><label for="hv-msg">Коментар</label><textarea class="textarea" id="hv-msg" name="comment" rows="3" placeholder="Адреса, симптоми, зручний час"></textarea></div>
+      <button class="btn btn--primary btn--lg btn--block" type="submit">Надіслати</button>
+      {{ note() }}
+    </form>
+    {{ success() }}
+  </div>
+</div>
+
+<div class="modal" id="online" aria-hidden="true">
+  <div class="modal__scrim" data-close></div>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="on-t">
+    <button class="icon-btn modal__close" type="button" data-close aria-label="Закрити"><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="on-t">Записатися на онлайн-консультацію</h2>
+    <p>Опишіть проблему — ми визначимо профіль лікаря й узгодимо дату консультації (від 1 до 3 днів).</p>
+    <span class="tag tag--green modal__ctx" data-ctx hidden></span>
+    <form class="form" data-form="online" novalidate>
+      <input type="hidden" name="context" value="">
+      <input type="hidden" name="form" value="Онлайн-консультація">
+      {{ name_field('on-name', 'Прізвище та ім’я', True, '') }}
+      <div class="form__row">
+        <div class="field"><label for="on-email">Email</label><input class="input" id="on-email" name="email" type="email" autocomplete="email" placeholder="name@example.com"><span class="field__err" role="alert">Перевірте email</span></div>
+        {{ phone_field('on-phone', 'Телефон') }}
+      </div>
+      <div class="field"><label for="on-msg">Коментар</label><textarea class="textarea" id="on-msg" name="comment" rows="3" placeholder="Що турбує, до якого спеціаліста бажаєте"></textarea></div>
+      <button class="btn btn--primary btn--lg btn--block" type="submit"><svg class="icon"><use href="#i-video"/></svg>Надіслати запит</button>
+      {{ note() }}
+    </form>
+    {{ success() }}
+    <div class="modal__alt">Месенджери (у будні 9:30–19:00): <a href="{{ C.telegram }}" target="_blank" rel="noopener">Telegram</a><a href="{{ C.viber }}">Viber</a></div>
+  </div>
+</div>
+
+<div class="modal search" id="search" aria-hidden="true">
+  <div class="modal__scrim" data-close></div>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-label="Пошук по сайту">
+    <div class="search__bar">
+      <svg class="icon icon--lg"><use href="#i-search"/></svg>
+      <input class="search__input" type="search" placeholder="Лікар, напрямок, діагностика, симптом…" aria-label="Пошук" autocomplete="off" data-search-input>
+      <button class="icon-btn" type="button" data-close aria-label="Закрити пошук"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="search__results" data-search-results role="listbox" aria-label="Результати пошуку"></div>
+  </div>
+</div>

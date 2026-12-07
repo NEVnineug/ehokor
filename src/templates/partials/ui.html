@@ -1,0 +1,125 @@
+{% macro crumbs(items) %}
+<nav aria-label="Навігаційний ланцюжок"><ol class="crumbs">
+{% for c in items %}<li>{% if c.href %}<a href="{{ u(c.href) }}">{{ c.title }}</a>{% else %}<span aria-current="page">{{ c.title }}</span>{% endif %}</li>{% endfor %}
+</ol></nav>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{% for c in items %}{"@type":"ListItem","position":{{ loop.index }},"name":{{ c.title|tojson }}{% if c.href %},"item":"https://ehokor.com.ua{{ c.href }}"{% endif %}}{{ ',' if not loop.last }}{% endfor %}]}</script>
+{% endmacro %}
+
+{% macro doc_card(d, ctx='') %}
+<article class="doc" data-tags="{{ (d.tags or [])|join('|') }}" data-name="{{ d.name|lower }}">
+  <a class="doc__photo" href="{{ u(d.path) }}" tabindex="-1" aria-hidden="true">
+    {% if d.photo %}<img src="{{ img(d.photo) }}" alt="" loading="lazy" decoding="async" width="400" height="500">{% endif %}
+    {% if d.experience %}<span class="doc__exp">Досвід {{ d.experience|replace(' та ', ' ')|replace('місяців','міс.') }}</span>{% endif %}
+  </a>
+  <div class="doc__body">
+    <h3 style="font-size:inherit"><a class="doc__name" href="{{ u(d.path) }}">{{ d.name }}</a></h3>
+    <p class="doc__spec">{{ d.spec_line }}</p>
+    <div class="doc__actions">
+      <a class="btn btn--ghost" href="{{ u(d.path) }}">Профіль</a>
+      <button class="btn btn--primary" type="button" data-open="booking" data-ctx="Лікар: {{ d.name }}">Записатися</button>
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro post_card(p, feature=False) %}
+<a class="post-card{{ ' post-card--feature' if feature }}" href="{{ u(p.path) }}">
+  <div class="post-card__img">{% if p.image %}<img src="{{ img(p.image) }}" alt="" loading="lazy" decoding="async" width="640" height="360">{% endif %}</div>
+  <div class="post-card__meta">{% for c in p.cat_titles[:1] %}<span class="tag">{{ c }}</span>{% endfor %}<time datetime="{{ p.published }}">{{ p.date_h }}</time><span>· {{ p.minutes }} хв читання</span></div>
+  <h3>{{ p.title }}</h3>
+  {% if feature %}<p>{{ p.excerpt }}</p>{% endif %}
+</a>
+{% endmacro %}
+
+{% macro price_table(g, caption=None) %}
+<table class="ptable">
+  {% if caption %}<caption>{{ caption }}</caption>{% endif %}
+  <tbody>
+  {% for r in g.rows %}
+    {% if r.section %}<tr class="sec"><td colspan="2">{{ r.section }}</td></tr>
+    {% else %}<tr data-q="{{ r.name|lower }}"><td>{{ r.name }}</td><td>{{ clean_price(r.price) }}</td></tr>{% endif %}
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro faq(items, limit=5) %}
+<div class="faq" data-faq>
+{% for f in items %}
+  <details{{ ' class=is-hidden' if loop.index > limit }}>
+    <summary>{{ f.q }}<span class="pm" aria-hidden="true"></span></summary>
+    <div class="faq__a"><img src="{{ u('/img/mark-orig.svg') }}" alt="" width="24" height="24"><div>{{ f.a|rw|safe }}</div></div>
+  </details>
+{% endfor %}
+</div>
+<div class="faq__more">
+  {% if items|length > limit %}<button class="btn btn--ghost" type="button" data-faq-more>Показати ще {{ items|length - limit }}</button>{% endif %}
+  <button class="btn btn--soft" type="button" data-open="online">Поставити питання лікарю</button>
+</div>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for f in items %}{"@type":"Question","name":{{ f.q|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a|striptags|tojson }}}}{{ ',' if not loop.last }}{% endfor %}]}</script>
+{% endmacro %}
+
+{% macro why_section(title='Чому нас обирають', soft=False) %}
+<section class="section{{ ' section--soft' if soft }}" aria-labelledby="why-t">
+  <div class="container why">
+    <div class="why__side reveal">
+      <span class="kicker">З 2008 року</span>
+      <h2 id="why-t">{{ title }}</h2>
+      <p>Досвід державної та приватної медицини, наукове партнерство з ЛНМУ і комплексний підхід — щоб ви отримали повну картину стану здоров’я в одному місці.</p>
+      <button class="btn btn--primary" type="button" data-open="booking"><svg class="icon"><use href="#i-calendar"/></svg>Записатися на прийом</button>
+      <div class="why__photo"><img src="{{ u('/img/dsc08378-hd.webp') }}" alt="Родина з дитиною чекає на прийом у медичному центрі Ехокор" loading="lazy" width="600" height="450"></div>
+    </div>
+    <div class="why__list">
+      {% for w in why %}
+      <div class="why__item reveal{{ ' why__item--accent' if 'знижк' in w.text }}">
+        {% if w.icon %}<img src="{{ img(w.icon) }}" alt="" width="48" height="48" loading="lazy">{% endif %}
+        <h3>{{ w.title }}</h3>
+        <p>{{ w.text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro booking_section(title='Записатися на прийом', text='Залиште контакти — адміністратор медичного центру передзвонить, допоможе обрати лікаря та узгодить зручний час.', ctx='') %}
+<section class="section" id="booking-section" aria-labelledby="book-t">
+  <div class="container">
+    <div class="book reveal">
+      <div class="book__form">
+        <h2 id="book-t">{{ title }}</h2>
+        <p>{{ text }}</p>
+        <form class="form" data-form="booking" novalidate>
+          <input type="hidden" name="context" value="{{ ctx }}">
+          <input type="hidden" name="form" value="Запис на прийом">
+          <div class="form__row">
+            <div class="field"><label for="bs-name">Ваше ім’я</label><input class="input" id="bs-name" name="name" type="text" autocomplete="name" placeholder="Як до вас звертатися"></div>
+            <div class="field"><label for="bs-phone">Номер телефону <span class="req" aria-hidden="true">*</span></label><input class="input" id="bs-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required data-phone><span class="field__err" role="alert">Вкажіть номер у форматі +38 0XX XXX XX XX</span></div>
+          </div>
+          <div class="field"><label for="bs-msg">Коментар</label><textarea class="textarea" id="bs-msg" name="comment" rows="3" placeholder="Я би хотів записатися до… Мені зручно у такий час…"></textarea></div>
+          <div><button class="btn btn--primary btn--lg" type="submit"><svg class="icon"><use href="#i-calendar"/></svg>Надіслати запит</button></div>
+          <p class="form__note">Надсилаючи форму, ви погоджуєтеся з <a href="{{ u('/privacy-policy/') }}">політикою конфіденційності</a>.</p>
+        </form>
+        <div class="form-success" role="status" aria-live="polite"><div class="ok"><svg class="icon icon--lg"><use href="#i-check"/></svg></div><h3 data-success-title>Заявку надіслано</h3><p data-success-text>Адміністратор зателефонує вам найближчим часом.</p></div>
+      </div>
+      <div class="book__info">
+        {{ echo('footer__echo', 'night', 10, 0.4) | safe }}
+        <div class="info-row"><svg class="icon"><use href="#i-phone"/></svg><div><h3>Телефони</h3><a href="{{ C.phone1_href }}"><b>{{ C.phone1 }}</b></a><a href="{{ C.phone2_href }}"><b>{{ C.phone2 }}</b></a></div></div>
+        <div class="info-row"><svg class="icon"><use href="#i-pin"/></svg><div><h3>Адреса</h3><a href="{{ C.maps }}" target="_blank" rel="noopener">{{ C.address }}</a></div></div>
+        <div class="info-row"><svg class="icon"><use href="#i-clock"/></svg><div><h3>Графік роботи</h3>Пн–Пт: 08:00–19:00<br>Сб: 08:00–17:00<br>Нд: вихідний</div></div>
+        <div class="messengers" style="position:relative">
+          <a class="msg-btn" href="{{ C.telegram }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-tg"/></svg>Telegram</a>
+          <a class="msg-btn" href="{{ C.viber }}"><svg class="icon"><use href="#i-viber"/></svg>Viber</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro carousel(id, label) %}
+<div class="carousel__nav" data-carousel-nav="{{ id }}">
+  <button type="button" data-dir="-1" aria-label="Попередні — {{ label }}"><svg class="icon"><use href="#i-arrow-l"/></svg></button>
+  <button type="button" data-dir="1" aria-label="Наступні — {{ label }}"><svg class="icon"><use href="#i-arrow"/></svg></button>
+</div>
+{% endmacro %}

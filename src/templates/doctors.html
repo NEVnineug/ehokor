@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 3.1) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Лікарі','href':None}]) }}
+      <h1>Наші лікарі</h1>
+      <div class="phero__lead"><p>Фахівці з багаторічною клінічною практикою, які поєднують роботу в приватній медицині, наукову діяльність і досвід державних медичних закладів.</p></div>
+    </div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container">
+    <div class="doc-tools">
+      <div class="chips chips--scroll" role="group" aria-label="Фільтр за спеціальністю" data-doc-filter>
+        <button class="chip" type="button" aria-pressed="true" data-tag="">Усі · {{ doctors|length }}</button>
+        {% for t in spec_filter %}<button class="chip" type="button" aria-pressed="false" data-tag="{{ t }}">{{ t }}</button>{% endfor %}
+      </div>
+    </div>
+    <div class="psearch" style="max-width:420px"><svg class="icon"><use href="#i-search"/></svg><label class="sr-only" for="doc-q">Пошук лікаря за прізвищем</label><input class="input" id="doc-q" type="search" placeholder="Пошук за прізвищем" data-doc-search></div>
+    <h2 class="sr-only">Список лікарів</h2>
+    <div class="doc-grid" data-doc-grid>
+      {% for d in doctors %}{{ ui.doc_card(d) }}{% endfor %}
+    </div>
+    <p class="search__empty" data-doc-empty hidden>Нікого не знайдено. Спробуйте інший запит або <button class="link-arrow" type="button" data-open="callback" style="background:none;border:0;padding:0;cursor:pointer;display:inline">замовте дзвінок</button> — допоможемо обрати лікаря.</p>
+  </div>
+</section>
+{{ ui.booking_section(title='Допоможемо обрати лікаря', text='Не впевнені, до якого спеціаліста звернутися? Залиште контакти — адміністратор передзвонить і запише до потрібного лікаря.') }}
+{% endblock %}

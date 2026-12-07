@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple" style="background:linear-gradient(180deg,var(--bg-soft),#fff)">
+  <div class="container" style="padding-top:clamp(24px,3vw,40px)">
+    {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Блог','href':'/blog/'}] + ([{'title':p.cat_titles[0],'href':'/category/' ~ p.categories[0] ~ '/'}] if p.categories else []) + [{'title':p.title,'href':None}]) }}
+    <header class="article-head">
+      <div class="article-meta">{% for c in p.categories %}<a class="tag" href="{{ u('/category/' ~ c ~ '/') }}" style="text-decoration:none">{{ CATS[c] }}</a>{% endfor %}<span><svg class="icon"><use href="#i-calendar"/></svg><time datetime="{{ p.published }}">{{ p.date_h }}</time></span><span><svg class="icon"><use href="#i-clock"/></svg>{{ p.minutes }} хв читання</span></div>
+      <h1>{{ p.title }}</h1>
+    </header>
+    {% if p.image %}<div class="article-cover"><img src="{{ img(p.image) }}" alt="{{ p.title }}" width="1024" height="572" fetchpriority="high"></div>{% endif %}
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container layout">
+    <article class="prose">
+      {{ content|rw|safe }}
+      <div class="cta-box"><div><b>Маєте схожі симптоми?</b><p>Запишіться на консультацію — лікар оцінить стан і за потреби призначить обстеження.</p></div><button class="btn btn--primary" type="button" data-open="booking" data-ctx="Стаття: {{ p.title }}">Записатися</button></div>
+      <div class="disclaimer"><img src="{{ u('/img/mark-orig.svg') }}" alt="" width="24" height="24"><p>Інформація в статті надана для ознайомлення та не є інструкцією для самостійної діагностики та лікування. При появі симптомів захворювання зверніться до лікаря.</p></div>
+    </article>
+    <aside class="aside aside--top">
+      {% if toc|length > 2 %}<nav class="toc" aria-label="Зміст статті"><b>Зміст</b><ol>{% for t in toc %}<li><a href="#{{ t.id }}">{{ t.title }}</a></li>{% endfor %}</ol></nav>{% endif %}
+      <div class="book-card"><b>Запис на прийом</b><a class="phone" href="{{ C.phone1_href }}">{{ C.phone1 }}</a><button class="btn btn--primary btn--block" type="button" data-open="booking">Записатися онлайн</button></div>
+    </aside>
+  </div>
+</section>
+{% if faqs %}
+<section class="section section--soft section--tight" id="faq"><div class="container"><h2 style="margin-bottom:28px">Питання й відповіді</h2>{{ ui.faq(faqs) }}</div></section>
+{% endif %}
+<section class="section section--tight">
+  <div class="container">
+    <div class="head"><div class="head__text"><h2>Читайте також</h2></div><a class="link-arrow" href="{{ u('/blog/') }}">Усі статті<svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    <div class="posts">{% for r in related %}{{ ui.post_card(r) }}{% endfor %}</div>
+  </div>
+</section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ p.title|tojson }},"datePublished":"{{ p.published }}","publisher":{"@type":"Organization","name":"Медичний центр «Ехокор»"}}</script>
+{% endblock %}

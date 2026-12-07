@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 0.6) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Напрямки','href':None}]) }}
+      <h1>Напрямки лікування</h1>
+      <div class="phero__lead"><p>{{ directions|length }} напрямків для дорослих і дітей. Оберіть спеціальність або конкретний стан — на кожній сторінці є ціни, лікарі та відповіді на часті запитання.</p></div>
+    </div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container">
+    <h2 class="sr-only">Перелік напрямків</h2>
+    <div class="dirs" style="margin-bottom:56px">
+      {% for d in directions %}
+      <a class="dir" href="#{{ d.path.split('/')[2] }}">
+        {% if d.icon %}<img src="{{ img(d.icon) }}" alt="" width="58" height="54" loading="lazy">{% endif %}
+        <h3>{{ d.title }}</h3>
+        <span class="dir__meta"><span>{{ d.conditions|length }} станів · {{ d.diags|length }} обстежень</span><svg class="icon"><use href="#i-chev"/></svg></span>
+      </a>
+      {% endfor %}
+    </div>
+    {% for d in directions %}
+    <section class="dirblock reveal" id="{{ d.path.split('/')[2] }}">
+      <div>
+        {% if d.icon %}<img src="{{ img(d.icon) }}" alt="" width="58" height="54" loading="lazy" style="margin-bottom:14px">{% endif %}
+        <h2 style="font-size:clamp(22px,2.2vw,28px)"><a href="{{ u(d.path) }}" style="color:inherit;text-decoration:none">{{ d.title }}</a></h2>
+        <p style="color:var(--muted);margin:10px 0 18px;font-size:15.5px">{{ d.desc }}</p>
+        <a class="btn btn--ghost btn--sm" href="{{ u(d.path) }}">Про напрямок{% if d.consult %} · консультація {{ d.consult|price }}{% endif %}</a>
+      </div>
+      <div>
+        {% if d.conditions %}<p class="sub-h">Що лікуємо</p><div class="related-links">{% for c in d.conditions %}<a href="{{ u(c.href) }}">{{ c.title }}<svg class="icon"><use href="#i-arrow"/></svg></a>{% endfor %}</div>{% endif %}
+        {% if d.diags %}<p class="sub-h" style="margin-top:24px">Діагностика</p><div class="related-links">{% for c in d.diags %}<a href="{{ u(c.href) }}">{{ c.title }}<svg class="icon"><use href="#i-arrow"/></svg></a>{% endfor %}</div>{% endif %}
+        {% if not d.conditions and not d.diags %}<p>Консультація спеціаліста. <a href="{{ u(d.path) }}">Детальніше про напрямок</a></p>{% endif %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{{ ui.booking_section() }}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 2.7) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs(crumbs) }}
+      <h1>{{ title if cat else 'Блог «Ехокор»' }}</h1>
+      {% if intro %}<div class="phero__lead"><p>{{ intro }}</p></div>{% endif %}
+    </div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container">
+    <div class="blog-tools">
+      <nav class="chips chips--scroll" aria-label="Рубрики блогу">
+        <a class="chip{{ ' is-active' if not cat }}" href="{{ u('/blog/') }}"{{ ' aria-current=page' if not cat }}>Усі статті</a>
+        {% for c, t in CATS.items() %}{% if cat_counts[c] %}<a class="chip{{ ' is-active' if cat == c }}" href="{{ u('/category/' ~ c ~ '/') }}"{{ ' aria-current=page' if cat == c }}>{{ t }} · {{ cat_counts[c] }}</a>{% endif %}{% endfor %}
+      </nav>
+    </div>
+    <h2 class="sr-only">Статті</h2>
+    <div class="posts" data-more-list>
+      {% for p in ps %}
+      <div class="post-wrap{{ ' post-card--feature' if loop.first }}"{{ ' hidden' if loop.index > 13 }} style="display:contents">{{ ui.post_card(p, loop.first) }}</div>
+      {% endfor %}
+    </div>
+    {% if ps|length > 13 %}<p style="text-align:center;margin-top:40px"><button class="btn btn--ghost btn--lg" type="button" data-more="12">Показати ще статті</button></p>{% endif %}
+  </div>
+</section>
+{{ ui.booking_section() }}
+{% endblock %}

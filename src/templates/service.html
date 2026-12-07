@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero">
+  {{ echo('phero__echo', 'light', 14, 1.7) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs(crumbs) }}
+      {% if kind == 'condition' and parent %}<a class="tag tag--green" href="{{ u(parent.path) }}" style="margin-bottom:14px;text-decoration:none">{{ parent.title if parent.path != '/napryamki/somnologiya-2/' else 'Лабораторія сну' }}</a>{% endif %}
+      <h1>{{ p.title }}</h1>
+      {% if lead %}<div class="phero__lead"><p>{{ lead|rw|safe }}</p></div>{% endif %}
+      <div class="phero__cta">
+        <button class="btn btn--primary btn--lg" type="button" data-open="booking" data-ctx="{{ ctx_label }}"><svg class="icon"><use href="#i-calendar"/></svg>{{ 'Записатися на дослідження' if kind in ('diagnostic','uzd') else 'Записатися на прийом' }}</button>
+        <a class="btn btn--ghost btn--lg" href="{{ C.phone1_href }}"><svg class="icon"><use href="#i-phone"/></svg>{{ C.phone1 }}</a>
+      </div>
+      <div class="phero__meta">
+        {% if consult %}<div><svg class="icon"><use href="#i-file"/></svg><span>Консультація — <b class="nowrap">{{ consult|price }}</b></span></div>{% elif min_price %}<div><svg class="icon"><use href="#i-file"/></svg><span>Ціна від <b class="nowrap">{{ min_price|price }}</b></span></div>{% endif %}
+        {% if docs %}<div><svg class="icon"><use href="#i-user"/></svg><span><b>{{ docs|length }}</b> {{ 'лікар' if docs|length == 1 else ('лікарі' if docs|length < 5 else 'лікарів') }}</span></div>{% endif %}
+        <div><svg class="icon"><use href="#i-video"/></svg><button class="link-arrow" type="button" data-open="online" data-ctx="{{ ctx_label }}" style="background:none;border:0;padding:0;cursor:pointer;font-size:15px">Онлайн-консультація</button></div>
+        {% if kind in ('direction','condition') %}<div><svg class="icon"><use href="#i-home"/></svg><button class="link-arrow" type="button" data-open="homevisit" data-ctx="{{ ctx_label }}" style="background:none;border:0;padding:0;cursor:pointer;font-size:15px">Виклик лікаря додому</button></div>{% endif %}
+      </div>
+    </div>
+    {% if p.image %}<div class="phero__img"><img src="{{ img(p.image) }}" alt="{{ p.title }}" width="800" height="600" fetchpriority="high"></div>{% endif %}
+  </div>
+</section>
+
+{% if sections|length > 1 %}
+<nav class="subnav" aria-label="Розділи сторінки">
+  <div class="container"><ul class="subnav__list">
+    {% if conds or dlinks %}<li><a href="#services">{{ 'Що лікуємо' if conds else 'Діагностика' }}</a></li>{% endif %}
+    {% for id, t in sections %}<li><a href="#{{ id }}">{{ t }}</a></li>{% endfor %}
+  </ul></div>
+</nav>
+{% endif %}
+
+{% if conds or dlinks %}
+<section class="section section--tight" id="services" aria-labelledby="svc-t">
+  <div class="container">
+    <h2 id="svc-t" class="sr-only">Послуги напрямку</h2>
+    {% if conds %}<div class="sub-block"><p class="sub-h">{{ 'Що лікуємо' if kind == 'direction' else 'Пов’язані стани' }}</p><div class="related-links">{% for c in conds %}<a href="{{ u(c.href) }}">{{ c.title }}<svg class="icon"><use href="#i-arrow"/></svg></a>{% endfor %}</div></div>{% endif %}
+    {% if dlinks %}<div class="sub-block"><p class="sub-h">Діагностика</p><div class="related-links">{% for c in dlinks %}<a href="{{ u(c.href) }}">{{ c.title }}<svg class="icon"><use href="#i-arrow"/></svg></a>{% endfor %}</div></div>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if prices %}
+<section class="section section--tight{{ ' section--soft' if not (conds or dlinks) else ' section--soft' }}" id="prices" aria-labelledby="pr-t">
+  <div class="container layout">
+    <div>
+      <div class="head" style="margin-bottom:20px"><div class="head__text"><h2 id="pr-t">Ціни</h2></div><a class="link-arrow" href="{{ u('/tsiny/') }}">Усі ціни центру<svg class="icon"><use href="#i-arrow"/></svg></a></div>
+      {% for g in prices %}{{ ui.price_table(g, g.heading|capitalize if prices|length > 1 and g.heading and 'ЦІНИ' not in g.heading else None) }}{% endfor %}
+      <p class="form__note" style="margin-top:16px">Ціни можуть оновлюватися — актуальну вартість підкаже адміністратор телефоном або в повідомленнях.</p>
+    </div>
+    <aside class="aside aside--top" aria-label="Запис">
+      <div class="book-card">
+        <b>Готові записатися?</b>
+        <p>Зателефонуйте або залиште заявку — підберемо зручний час.</p>
+        <a class="phone" href="{{ C.phone1_href }}">{{ C.phone1 }}</a>
+        <button class="btn btn--primary btn--block" type="button" data-open="booking" data-ctx="{{ ctx_label }}">Записатися онлайн</button>
+        <div class="messengers"><a class="msg-btn" href="{{ C.telegram }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-tg"/></svg>Telegram</a><a class="msg-btn" href="{{ C.viber }}"><svg class="icon"><use href="#i-viber"/></svg>Viber</a></div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endif %}
+
+{% if docs %}
+<section class="section section--tight" id="doctors" aria-labelledby="dc-t">
+  <div class="container">
+    <div class="head" style="margin-bottom:24px"><div class="head__text"><h2 id="dc-t">{{ 'Лікар' if docs|length == 1 else 'Лікарі' }}</h2></div>{% if docs|length > 4 %}{{ ui.carousel('sdocs', 'лікарі') }}{% endif %}</div>
+    {% if docs|length > 4 %}
+    <div class="carousel"><div class="carousel__track" id="sdocs" tabindex="0">{% for d in docs %}{{ ui.doc_card(d) }}{% endfor %}</div></div>
+    {% else %}
+    <div class="doc-grid{{ ' doc-grid--wide' if docs|length <= 2 }}">{% for d in docs %}{{ ui.doc_card(d) }}{% endfor %}</div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if content.strip() %}
+<section class="section section--tight" id="about" aria-label="Детальніше">
+  <div class="container layout">
+    <article class="prose" data-toc-root>
+      {{ content|rw|safe }}
+      <div class="disclaimer"><img src="{{ u('/img/mark-orig.svg') }}" alt="" width="24" height="24"><p>Інформація в статті надана для ознайомлення та не є інструкцією для самостійної діагностики та лікування. При появі симптомів захворювання зверніться до лікаря.</p></div>
+    </article>
+    <aside class="aside" aria-label="Зміст">
+      {% if toc|length > 2 %}
+      <nav class="toc" aria-label="Зміст статті"><b>Зміст</b><ol>{% for t in toc %}<li><a href="#{{ t.id }}">{{ t.title }}</a></li>{% endfor %}</ol></nav>
+      {% endif %}
+      {% if not prices %}
+      <div class="book-card">
+        <b>Записатися</b>
+        <a class="phone" href="{{ C.phone1_href }}">{{ C.phone1 }}</a>
+        <button class="btn btn--primary btn--block" type="button" data-open="booking" data-ctx="{{ ctx_label }}">Записатися онлайн</button>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section class="section section--soft" id="faq" aria-labelledby="faq-t">
+  <div class="container">
+    <div class="head"><div class="head__text"><h2 id="faq-t">Питання й відповіді</h2><p>Відповіді лікарів медичного центру «Ехокор» на запитання пацієнтів.</p></div></div>
+    {{ ui.faq(faqs) }}
+  </div>
+</section>
+{% endif %}
+
+{% if siblings %}
+<section class="section section--tight" aria-labelledby="sib-t">
+  <div class="container">
+    <h2 id="sib-t" style="font-size:24px;margin-bottom:16px">Також у напрямку «{{ parent.title if parent.path != '/napryamki/somnologiya-2/' else 'Лабораторія сну' }}»</h2>
+    <div class="related-links">{% for c in siblings %}<a href="{{ u(c.href) }}">{{ c.title }}<svg class="icon"><use href="#i-arrow"/></svg></a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{{ ui.booking_section(title='Записатися: ' ~ p.title, ctx=ctx_label) }}
+{% endblock %}

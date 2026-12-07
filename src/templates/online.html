@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero">
+  {{ echo('phero__echo', 'light', 14, 1.9) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Пацієнтам','href':'/information/'},{'title':'Онлайн-консультація','href':None}]) }}
+      <h1>Онлайн-консультація</h1>
+      <div class="phero__lead"><p>Повторні консультації профільного спеціаліста, первинні консультації для тих, кого розділяє відстань, моніторинг лікування — в Україні та за кордоном.</p></div>
+      <div class="phero__cta">
+        <button class="btn btn--primary btn--lg" type="button" data-open="online"><svg class="icon"><use href="#i-video"/></svg>Записатися на онлайн-консультацію</button>
+      </div>
+      <div class="messengers" style="margin-top:14px"><a class="msg-btn msg-btn--light" href="{{ C.telegram }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-tg"/></svg>Telegram {{ C.telegram_num }}</a><a class="msg-btn msg-btn--light" href="{{ C.viber }}"><svg class="icon"><use href="#i-viber"/></svg>Viber {{ C.viber_num }}</a></div>
+      <p class="form__note" style="margin-top:10px">Месенджери — у будні з 9:30 до 19:00.</p>
+    </div>
+    {% if p.image %}<div class="phero__img"><img src="{{ img(p.image) }}" alt="Онлайн-консультація лікаря" width="1024" height="751" fetchpriority="high"></div>{% endif %}
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container layout">
+    <article class="prose">
+      <div class="callout" style="margin-bottom:32px"><svg class="icon icon--lg"><use href="#i-alert"/></svg><p>Онлайн-консультації не передбачені для ургентних станів. При погіршенні стану не чекайте на консультацію — викликайте швидку допомогу: <b>103</b>.</p></div>
+      {{ content|rw|safe }}
+    </article>
+    <aside class="aside aside--top">
+      {% if toc|length > 2 %}<nav class="toc" aria-label="Зміст"><b>Зміст</b><ol>{% for t in toc %}<li><a href="#{{ t.id }}">{{ t.title }}</a></li>{% endfor %}</ol></nav>{% endif %}
+      <div class="book-card"><b>Подати заявку</b><p>Опишіть проблему — ми визначимо профіль лікаря та узгодимо дату.</p><button class="btn btn--primary btn--block" type="button" data-open="online">Записатися</button><a href="mailto:{{ C.email }}" style="color:#fff">{{ C.email }}</a></div>
+    </aside>
+  </div>
+</section>
+{{ ui.why_section(soft=True) }}
+{% endblock %}

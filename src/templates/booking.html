@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple"><div class="container phero__grid"><div>
+  {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Запис на прийом','href':None}]) }}
+  <h1>Запис на прийом</h1>
+  <div class="phero__lead"><p>Заповніть форму — адміністратор передзвонить, допоможе обрати лікаря й узгодить зручний час.</p></div>
+</div></div></section>
+{{ ui.booking_section(title='Онлайн-запис') }}
+{% endblock %}

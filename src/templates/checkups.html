@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero">
+  {{ echo('phero__echo', 'light', 14, 0.3) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Комплексні обстеження','href':None}]) }}
+      <h1>Комплексні обстеження (чекап)</h1>
+      <div class="phero__lead"><p>Комплексне обстеження для раннього виявлення захворювань і контролю здоров’я. Оберіть програму та пакет — базовий або розширений.</p></div>
+      <div class="chips" style="margin-top:24px">{% for c in cks %}<a class="chip" href="#{{ c.id }}">{{ c.title }}</a>{% endfor %}</div>
+    </div>
+    <div class="phero__img"><img src="{{ u('/img/ck-adult-general.webp') }}" alt="Комплексне обстеження в медичному центрі Ехокор" width="1000" height="805" fetchpriority="high"></div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container">
+    <h2 class="sr-only">Переваги чекапу</h2>
+    <div class="benefits">
+      <div class="benefit"><span class="ic"><svg class="icon icon--lg"><use href="#i-calendar"/></svg></span><b>Регулярне обстеження</b><p>Допомагає підтримувати ваше здоров’я на належному рівні.</p></div>
+      <div class="benefit"><span class="ic"><svg class="icon icon--lg"><use href="#i-search"/></svg></span><b>Виявлення захворювань</b><p>Чекап дає змогу вчасно виявити захворювання, що дозволяє почати лікування без затримок і з мінімальним стресом.</p></div>
+      <div class="benefit"><span class="ic"><svg class="icon icon--lg"><use href="#i-steth"/></svg></span><b>Індивідуальні рекомендації</b><p>Для підтримки здоров’я та профілактики захворювань.</p></div>
+    </div>
+  </div>
+</section>
+<section class="section section--soft">
+  <div class="container">
+    <div class="head"><div class="head__text"><h2>Пакети чекапів</h2><p>Вартість включає перелічені консультації та дослідження.</p></div></div>
+    <div class="ck-page">
+      {% for c in cks %}
+      <article class="ckp reveal" id="{{ c.id }}" data-ck>
+        <div class="ckp__img"><img src="{{ u('/img/' ~ c.img) }}" alt="{{ c.title }}" loading="lazy" width="1000" height="700"></div>
+        <div class="ckp__body">
+          <h2>{{ c.title }}</h2>
+          <p>{{ c.text }}</p>
+          <div class="seg" role="tablist" aria-label="Пакет">
+            {% for key, pk in c.packages.items() %}<button type="button" role="tab" id="{{ c.id }}-{{ key }}-t" aria-controls="{{ c.id }}-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ pk.name }}</button>{% endfor %}
+          </div>
+          {% for key, pk in c.packages.items() %}
+          <div class="ckp__pkg" id="{{ c.id }}-{{ key }}" role="tabpanel" aria-labelledby="{{ c.id }}-{{ key }}-t" {{ '' if loop.first else 'hidden' }}>
+            <ul class="checklist">{% for s in pk.services %}<li><svg class="icon"><use href="#i-check"/></svg>{{ s }}</li>{% endfor %}</ul>
+            <div class="ckp__foot" style="margin-top:20px">
+              <div class="ckp__price"><span>{{ pk.name }} пакет</span><b>{{ pk.base_price|price }}</b></div>
+              <button class="btn btn--primary" type="button" data-open="booking" data-ctx="{{ c.title }} — {{ pk.name|lower }} пакет">Записатися на чекап</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{{ ui.booking_section(title='Записатися на чекап', text='Залиште контакти — адміністратор допоможе обрати програму обстеження та узгодить дату.', ctx='Комплексне обстеження') }}
+{% endblock %}

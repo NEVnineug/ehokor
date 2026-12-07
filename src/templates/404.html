@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block main %}
+<section class="container nf">
+  <b>404</b>
+  <h1>Сторінку не знайдено</h1>
+  <p>Можливо, її перенесли. Скористайтеся пошуком або поверніться на головну.</p>
+  <div class="phero__cta" style="justify-content:center"><a class="btn btn--primary" href="{{ u('/') }}">На головну</a><button class="btn btn--ghost" type="button" data-open="search"><svg class="icon"><use href="#i-search"/></svg>Пошук</button></div>
+</section>
+{% endblock %}

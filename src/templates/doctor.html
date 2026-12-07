@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero" style="background:linear-gradient(180deg,var(--bg-soft),#fff 60%)">
+  <div class="container">
+    <div style="padding-top:clamp(24px,3vw,40px)">{{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Лікарі','href':'/doctors/'},{'title':d.name,'href':None}]) }}</div>
+    <div class="dprof">
+      <div class="dprof__photo">{% if d.photo %}<img src="{{ img(d.photo) }}" alt="{{ d.spec_line }} {{ d.name }}" width="683" height="1024" fetchpriority="high">{% endif %}</div>
+      <div>
+        <div class="chips">{% for s in d.specialties %}<span class="tag tag--green">{{ s }}</span>{% endfor %}</div>
+        <h1>{{ d.name }}</h1>
+        {% if d.experience %}
+        <div class="dprof__stats">
+          <div><span>Професійний досвід</span><b>{{ d.experience }}</b></div>
+          <div><span>Практикує</span><b>з {{ d.since }} року</b></div>
+        </div>
+        {% endif %}
+        <div class="phero__cta" style="margin-top:0">
+          <button class="btn btn--primary btn--lg" type="button" data-open="booking" data-ctx="Лікар: {{ d.name }}"><svg class="icon"><use href="#i-calendar"/></svg>Записатися на прийом</button>
+          <a class="btn btn--ghost btn--lg" href="{{ C.phone1_href }}"><svg class="icon"><use href="#i-phone"/></svg>{{ C.phone1 }}</a>
+        </div>
+        <div class="messengers" style="margin-top:14px"><span style="align-self:center;color:var(--muted);font-size:14.5px;margin-right:4px">Онлайн-консультація:</span><a class="msg-btn msg-btn--light" href="{{ C.telegram }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-tg"/></svg>Telegram</a><a class="msg-btn msg-btn--light" href="{{ C.viber }}"><svg class="icon"><use href="#i-viber"/></svg>Viber</a></div>
+        {% for s in secs %}
+        <section class="dsec">
+          <h2>{{ s.title }}</h2>
+          {% if s['items'] %}<ul class="services-list">{% for it in s['items'] %}<li><svg class="icon"><use href="#i-check"/></svg>{{ it }}</li>{% endfor %}</ul>
+          {% else %}<div class="prose" style="font-size:16.5px">{{ s.html|rw|safe }}</div>{% endif %}
+        </section>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% if others %}
+<section class="section section--soft section--tight">
+  <div class="container">
+    <div class="head" style="margin-bottom:24px"><div class="head__text"><h2>Інші лікарі</h2></div>{{ ui.carousel('odocs', 'лікарі') }}</div>
+    <div class="carousel"><div class="carousel__track" id="odocs" tabindex="0">{% for x in others %}{{ ui.doc_card(x) }}{% endfor %}</div></div>
+  </div>
+</section>
+{% endif %}
+{{ ui.booking_section(title='Записатися до лікаря', text='Залиште контакти — адміністратор передзвонить та узгодить зручний час прийому.', ctx='Лікар: ' ~ d.name) }}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":{{ d.name|tojson }},"jobTitle":{{ d.spec_line|tojson }},"worksFor":{"@type":"MedicalClinic","name":"Медичний центр «Ехокор»"}}</script>
+{% endblock %}

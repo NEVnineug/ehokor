@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple"><div class="container phero__grid"><div>
+  {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':p.title,'href':None}]) }}
+  <h1>{{ p.title }}</h1>
+</div></div></section>
+<section class="section section--tight"><div class="container layout">
+  <article class="prose">{{ content|rw|safe }}</article>
+  <aside class="aside aside--top">{% if toc|length > 2 %}<nav class="toc" aria-label="Зміст"><b>Зміст</b><ol>{% for t in toc %}<li><a href="#{{ t.id }}">{{ t.title }}</a></li>{% endfor %}</ol></nav>{% endif %}</aside>
+</div></section>
+{% endblock %}

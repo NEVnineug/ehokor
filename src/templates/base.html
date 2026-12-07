@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uk" data-root="{{ root }}" data-portable="{{ 1 if PORTABLE else 0 }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta_title }}</title>
+{% if meta_description %}<meta name="description" content="{{ meta_description }}">{% endif %}
+<link rel="canonical" href="{{ canonical }}">
+<meta name="theme-color" content="#0E2433">
+<meta property="og:type" content="{{ 'article' if page_kind == 'post' else 'website' }}">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="Медичний центр «Ехокор»">
+<meta property="og:title" content="{{ meta_title }}">
+{% if meta_description %}<meta property="og:description" content="{{ meta_description }}">{% endif %}
+<meta property="og:url" content="{{ canonical }}">
+{% if og %}<meta property="og:image" content="https://ehokor.com.ua/img/{{ og }}">{% endif %}
+<link rel="icon" href="{{ u('/img/mark-orig.svg') }}" type="image/svg+xml">
+<link rel="preload" href="{{ u('/fonts/montserrat-cyrillic-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ u('/fonts/manrope-cyrillic-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ u('/css/main.css') }}">
+{% block head %}{% endblock %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalClinic","name":"Медичний центр «Ехокор»","url":"https://ehokor.com.ua/","telephone":"+380988814499","email":"info@ehokor.com.ua","foundingDate":"2008","address":{"@type":"PostalAddress","streetAddress":"вул. Угорська, 17","addressLocality":"Львів","addressCountry":"UA"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"17:00"}],"sameAs":["{{ C.facebook }}","{{ C.instagram }}","{{ C.youtube }}"]}</script>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="page-{{ page_kind }}">
+<a class="skip" href="#main">Перейти до основного вмісту</a>
+{% include 'partials/sprite.html' %}
+
+<div class="topbar" role="region" aria-label="Адреса та графік роботи">
+  <div class="container">
+    <div class="topbar__group">
+      <a class="topbar__item" href="{{ C.maps }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-pin"/></svg>{{ C.address }}</a>
+      <span class="topbar__item topbar__group--hide"><svg class="icon"><use href="#i-clock"/></svg>{{ C.hours_short }}</span>
+    </div>
+    <div class="topbar__group">
+      <span class="topbar__item topbar__group--hide">Медичний центр. Працюємо з 2008 року</span>
+      <a class="topbar__ai" href="{{ C.ai }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-ai"/></svg>AI-діагностика сну</a>
+    </div>
+  </div>
+</div>
+
+<header class="header" id="header">
+  <div class="container header__bar">
+    <a class="logo" href="{{ u('/') }}" aria-label="Медичний центр «Ехокор» — на головну"><img src="{{ u('/img/logo.svg') }}" alt="Медичний центр Ехокор" width="156" height="37"></a>
+    <nav class="nav" aria-label="Головне меню">
+      <ul class="nav__list">
+        <li class="nav__item"><button class="nav__link{{ ' is-current' if cur.startswith('/napryamki/') }}" type="button" aria-expanded="false" aria-controls="mega-dirs">Напрямки<svg class="icon chev"><use href="#i-chev"/></svg></button></li>
+        <li class="nav__item"><button class="nav__link{{ ' is-current' if cur.startswith('/diagnostyka/') or cur.startswith('/uzd/') or cur.startswith('/diagnostika/') }}" type="button" aria-expanded="false" aria-controls="mega-diag">Діагностика<svg class="icon chev"><use href="#i-chev"/></svg></button></li>
+        <li class="nav__item"><a class="nav__link{{ ' is-current' if cur.startswith('/kompleksni') }}" href="{{ u('/kompleksni-obstezhennya/') }}">Чекапи</a></li>
+        <li class="nav__item"><a class="nav__link{{ ' is-current' if cur.startswith('/doctor') }}" href="{{ u('/doctors/') }}">Лікарі</a></li>
+        <li class="nav__item"><a class="nav__link{{ ' is-current' if cur.startswith('/tsiny') }}" href="{{ u('/tsiny/') }}">Ціни</a></li>
+        <li class="nav__item"><button class="nav__link{{ ' is-current' if cur.startswith('/information') or cur.startswith('/blog') or cur.startswith('/category') }}" type="button" aria-expanded="false" aria-controls="mega-info">Пацієнтам<svg class="icon chev"><use href="#i-chev"/></svg></button></li>
+        <li class="nav__item"><a class="nav__link{{ ' is-current' if cur.startswith('/kontakty') }}" href="{{ u('/kontakty/') }}">Контакти</a></li>
+      </ul>
+    </nav>
+    <div class="header__actions">
+      <button class="icon-btn" type="button" data-open="search" aria-label="Пошук по сайту"><svg class="icon"><use href="#i-search"/></svg></button>
+      <a class="header__phone" href="{{ C.phone1_href }}"><b>{{ C.phone1 }}</b><span>Запис на прийом</span></a>
+      <button class="btn btn--primary" type="button" data-open="booking" aria-label="Записатися на прийом"><svg class="icon"><use href="#i-calendar"/></svg><span class="header__cta-text">Записатися</span></button>
+      <button class="icon-btn burger" type="button" data-open="drawer" aria-label="Відкрити меню" aria-controls="drawer"><svg class="icon"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+
+  <div class="mega mega--dirs" id="mega-dirs" role="region" aria-label="Напрямки лікування">
+    <div class="container mega__inner">
+      <div class="mega__tabs" role="tablist" aria-orientation="vertical">
+        {% for d in directions %}
+        <a class="mega__tab{{ ' is-active' if loop.first }}" href="{{ u(d.path) }}" data-tab="mt-{{ loop.index }}">{% if d.icon %}<img src="{{ img(d.icon) }}" alt="" width="30" height="28" loading="lazy">{% endif %}{{ d.title }}</a>
+        {% endfor %}
+      </div>
+      <div>
+        {% for d in directions %}
+        <div class="mega__panel{{ ' is-active' if loop.first }}" id="mt-{{ loop.index }}">
+          <h3><a href="{{ u(d.path) }}">{{ d.title }}</a></h3>
+          <p>{{ d.desc }}</p>
+          {% if d.conditions %}<div class="mega__label">Що лікуємо</div>
+          <ul class="mega__links">{% for c in d.conditions %}<li><a href="{{ u(c.href) }}">{{ c.title }}</a></li>{% endfor %}</ul>{% endif %}
+          {% if d.diags %}<div class="mega__label">Діагностика</div>
+          <ul class="mega__links">{% for c in d.diags %}<li><a href="{{ u(c.href) }}">{{ c.title }}</a></li>{% endfor %}</ul>{% endif %}
+          <p style="margin-top:18px"><a class="link-arrow" href="{{ u(d.path) }}">Усе про напрямок<svg class="icon"><use href="#i-arrow"/></svg></a></p>
+        </div>
+        {% endfor %}
+      </div>
+      <a class="mega__promo" href="{{ u('/napryamki/somnologiya-2/') }}" style="text-decoration:none">
+        <img src="{{ img(directions[0].image) }}" alt="" loading="lazy" width="280" height="175">
+        <div><b>Лабораторія сну</b><p>Перші на заході України почали досліджувати й лікувати розлади сну: полісомнографія, апное, храп, безсоння.</p><span class="link-arrow" style="color:#fff">Детальніше<svg class="icon"><use href="#i-arrow"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="mega mega--diag" id="mega-diag" role="region" aria-label="Діагностика та УЗД">
+    <div class="container mega__inner">
+      <div>
+        <h3><svg class="icon" style="color:var(--action)"><use href="#i-wave"/></svg>Функціональна діагностика</h3>
+        <ul class="mega__links" style="columns:1">{% for x in diags %}<li><a href="{{ u(x.path) }}">{{ x.title }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3><svg class="icon" style="color:var(--brand-blue)"><use href="#i-pulse"/></svg>Ультразвукова діагностика</h3>
+        <ul class="mega__links">{% for x in uzds %}<li><a href="{{ u(x.path) }}">{{ x.title }}</a></li>{% endfor %}</ul>
+        <p style="margin-top:16px"><a class="link-arrow" href="{{ u('/diagnostika/') }}">Уся діагностика та ціни<svg class="icon"><use href="#i-arrow"/></svg></a></p>
+      </div>
+      <a class="mega__promo" href="{{ u('/kompleksni-obstezhennya/') }}" style="text-decoration:none">
+        <img src="{{ u('/img/ck-adult-general.webp') }}" alt="" loading="lazy" width="280" height="175">
+        <div><b>Комплексні обстеження</b><p>Шість чекапів — для дорослих, дітей, жінок, чоловіків, спортсменів та для перевірки сну.</p><span class="link-arrow" style="color:#fff">Обрати чекап<svg class="icon"><use href="#i-arrow"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="mega mega--simple" id="mega-info" role="region" aria-label="Пацієнтам">
+    <div class="container mega__inner">
+      <div>
+        <a class="mega__card" href="{{ u('/information/about-us/') }}"><span class="ic"><svg class="icon"><use href="#i-home"/></svg></span><span><b>Про медичний центр</b><span>Працюємо з 2008 року. Історія, команда, підхід.</span></span></a>
+        <a class="mega__card" href="{{ u('/information/partners/') }}"><span class="ic"><svg class="icon"><use href="#i-users"/></svg></span><span><b>Партнери</b><span>ЛНМУ, Інститут розладів сну, лабораторії.</span></span></a>
+      </div>
+      <div>
+        <a class="mega__card" href="{{ u('/information/online-consultation/') }}"><span class="ic"><svg class="icon"><use href="#i-video"/></svg></span><span><b>Онлайн-консультація</b><span>Повторні та первинні консультації дистанційно.</span></span></a>
+        <a class="mega__card" href="{{ u('/tsiny/') }}"><span class="ic"><svg class="icon"><use href="#i-file"/></svg></span><span><b>Ціни на послуги</b><span>Повний прайс з пошуком.</span></span></a>
+      </div>
+      <div>
+        <a class="mega__card" href="{{ u('/blog/') }}"><span class="ic"><svg class="icon"><use href="#i-info"/></svg></span><span><b>Блог</b><span>Статті лікарів про сон, серце, нервову систему.</span></span></a>
+        <a class="mega__card" href="{{ u('/category/news/') }}"><span class="ic"><svg class="icon"><use href="#i-calendar"/></svg></span><span><b>Новини та акції</b><span>Нові послуги та графік роботи у свята.</span></span></a>
+      </div>
+      <a class="mega__promo" href="{{ C.ai }}" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-end;min-height:220px;position:relative;overflow:hidden">
+        {{ echo('', 'night', 12, 1.3) | safe }}
+        <div style="position:relative"><b>AI-діагностика сну</b><p>Окремий онлайн-сервіс «Ехокор»: sleepcheck-ai.ehokor.com.ua</p><span class="link-arrow" style="color:#fff">Відкрити<svg class="icon"><use href="#i-ext"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__scrim" data-close></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Меню">
+    <div class="drawer__top">
+      <a class="logo" href="{{ u('/') }}"><img src="{{ u('/img/logo.svg') }}" alt="Ехокор" width="132" height="31"></a>
+      <button class="icon-btn" type="button" data-close aria-label="Закрити меню"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer__body">
+      <button class="finder__box" type="button" data-open="search" style="margin:12px 0 8px;min-height:50px"><svg class="icon"><use href="#i-search"/></svg><span>Пошук лікаря, послуги, статті</span></button>
+      <details><summary>Напрямки<svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <ul class="drawer__sub">{% for d in directions %}<li><a href="{{ u(d.path) }}">{% if d.icon %}<img src="{{ img(d.icon) }}" alt="" width="26" height="24" loading="lazy">{% endif %}{{ d.title }}</a></li>{% endfor %}</ul>
+      </details>
+      <details><summary>Діагностика<svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <ul class="drawer__sub">{% for x in diags %}<li><a href="{{ u(x.path) }}">{{ x.title }}</a></li>{% endfor %}</ul>
+      </details>
+      <details><summary>УЗД<svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <ul class="drawer__sub">{% for x in uzds %}<li><a href="{{ u(x.path) }}">{{ x.title }}</a></li>{% endfor %}</ul>
+      </details>
+      <a class="drawer__link" href="{{ u('/kompleksni-obstezhennya/') }}">Чекапи</a>
+      <a class="drawer__link" href="{{ u('/doctors/') }}">Лікарі</a>
+      <a class="drawer__link" href="{{ u('/tsiny/') }}">Ціни</a>
+      <details><summary>Пацієнтам<svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <ul class="drawer__sub">
+          <li><a href="{{ u('/information/about-us/') }}">Про медичний центр</a></li>
+          <li><a href="{{ u('/information/online-consultation/') }}">Онлайн-консультація</a></li>
+          <li><a href="{{ u('/information/partners/') }}">Партнери</a></li>
+          <li><a href="{{ u('/blog/') }}">Блог</a></li>
+          <li><a href="{{ u('/category/news/') }}">Новини та акції</a></li>
+          <li><a href="{{ C.ai }}" target="_blank" rel="noopener">AI-діагностика сну</a></li>
+        </ul>
+      </details>
+      <a class="drawer__link" href="{{ u('/kontakty/') }}">Контакти</a>
+    </div>
+    <div class="drawer__foot">
+      <div class="drawer__phones"><a href="{{ C.phone1_href }}">{{ C.phone1 }}</a><a href="{{ C.phone2_href }}">{{ C.phone2 }}</a></div>
+      <button class="btn btn--primary btn--block" type="button" data-open="booking"><svg class="icon"><use href="#i-calendar"/></svg>Записатися на прийом</button>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+
+<footer class="footer">
+  {{ echo('footer__echo', 'night', 14, 2.1) | safe }}
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <img src="{{ u('/img/logo.svg') }}" alt="Медичний центр Ехокор" width="150" height="35" loading="lazy">
+        <p>Багатопрофільний медичний центр у Львові. Працюємо з 2008 року.</p>
+        <p style="margin-top:10px;font-size:13.5px">{{ C.license }}</p>
+        <div class="socials">
+          <a href="{{ C.facebook }}" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon"><use href="#i-fb"/></svg></a>
+          <a href="{{ C.instagram }}" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon"><use href="#i-ig"/></svg></a>
+          <a href="{{ C.youtube }}" target="_blank" rel="noopener" aria-label="YouTube"><svg class="icon"><use href="#i-yt"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h2>Напрямки</h2>
+        <ul>{% for d in directions[:8] %}<li><a href="{{ u(d.path) }}">{{ d.title }}</a></li>{% endfor %}<li><a href="{{ u('/napryamki/') }}">Усі напрямки →</a></li></ul>
+      </div>
+      <div>
+        <h2>Діагностика</h2>
+        <ul>{% for x in diags[:7] %}<li><a href="{{ u(x.path) }}">{{ x.title | replace(' та добовий ЕЕГ-відеомоніторинг','') }}</a></li>{% endfor %}<li><a href="{{ u('/diagnostika/') }}">Уся діагностика та УЗД →</a></li></ul>
+      </div>
+      <div>
+        <h2>Пацієнтам</h2>
+        <ul>
+          <li><a href="{{ u('/doctors/') }}">Лікарі</a></li>
+          <li><a href="{{ u('/tsiny/') }}">Ціни</a></li>
+          <li><a href="{{ u('/kompleksni-obstezhennya/') }}">Чекапи</a></li>
+          <li><a href="{{ u('/information/about-us/') }}">Про центр</a></li>
+          <li><a href="{{ u('/information/online-consultation/') }}">Онлайн-консультація</a></li>
+          <li><a href="{{ u('/information/partners/') }}">Партнери</a></li>
+          <li><a href="{{ u('/blog/') }}">Блог</a></li>
+        </ul>
+      </div>
+      <div class="footer__contact">
+        <h2>Контакти</h2>
+        <a class="ph" href="{{ C.phone1_href }}">{{ C.phone1 }}</a>
+        <a class="ph" href="{{ C.phone2_href }}">{{ C.phone2 }}</a>
+        <a href="mailto:{{ C.email }}">{{ C.email }}</a>
+        <a href="{{ C.maps }}" target="_blank" rel="noopener">{{ C.address }}</a>
+        <span>Пн–Пт 08:00–19:00<br>Сб 08:00–17:00, Нд — вихідний</span>
+      </div>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>© 2008–{{ C.year }} Медичний центр «Ехокор»</span>
+    <a href="{{ u('/privacy-policy/') }}">Політика конфіденційності</a>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar" role="region" aria-label="Швидкий запис">
+  <a class="btn btn--ghost" href="{{ C.phone1_href }}"><svg class="icon"><use href="#i-phone"/></svg>Дзвінок</a>
+  <button class="btn btn--primary" type="button" data-open="booking"><svg class="icon"><use href="#i-calendar"/></svg>Записатися</button>
+</div>
+
+{% include 'partials/modals.html' %}
+<script src="{{ u('/js/main.js') }}" defer></script>
+</body>
+</html>

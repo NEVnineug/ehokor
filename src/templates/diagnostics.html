@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 2.2) | safe }}
+  <div class="container phero__grid">
+    <div>
+      {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Діагностика','href':None}]) }}
+      <h1>Діагностика та УЗД</h1>
+      <div class="phero__lead"><p>Функціональна та ультразвукова діагностика для дорослих і дітей. Більшість досліджень можна поєднати з консультацією лікаря в той самий день.</p></div>
+      <div class="phero__cta"><button class="btn btn--primary btn--lg" type="button" data-open="booking" data-ctx="Діагностика / УЗД"><svg class="icon"><use href="#i-calendar"/></svg>Записатися на дослідження</button><a class="btn btn--ghost btn--lg" href="{{ u('/kompleksni-obstezhennya/') }}">Комплексні обстеження</a></div>
+    </div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container diag">
+    <div class="diag__col" id="functional">
+      <h2><svg class="icon icon--lg" style="color:var(--action)"><use href="#i-wave"/></svg>Функціональна діагностика<small>{{ diags|length }}</small></h2>
+      <ul class="rowlist">{% for x in diags %}<li><a href="{{ u(x.path) }}"><span>{{ x.title }}</span><small>{% if x.min_price %}від {{ x.min_price|price }}{% endif %}</small><svg class="icon"><use href="#i-arrow"/></svg></a></li>{% endfor %}</ul>
+    </div>
+    <div class="diag__col" id="uzd" style="scroll-margin-top:calc(var(--header-h) + 16px)">
+      <h2><svg class="icon icon--lg" style="color:var(--brand-blue)"><use href="#i-pulse"/></svg>Ультразвукова діагностика<small>{{ uzds|length }}</small></h2>
+      <ul class="rowlist">{% for x in uzds %}<li><a href="{{ u(x.path) }}"><span>{{ x.title }}</span><small>{% if x.min_price %}від {{ x.min_price|price }}{% endif %}</small><svg class="icon"><use href="#i-arrow"/></svg></a></li>{% endfor %}</ul>
+    </div>
+  </div>
+</section>
+{{ ui.booking_section(title='Записатися на дослідження', ctx='Діагностика / УЗД') }}
+{% endblock %}

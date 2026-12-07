@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 0.2) | safe }}
+  <div class="container phero__grid"><div>
+    {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Контакти','href':None}]) }}
+    <h1>Контакти</h1>
+    <div class="phero__lead"><p>Медичний центр «Ехокор» — {{ C.address }}. Попередній запис за телефоном, онлайн або в месенджерах.</p></div>
+  </div></div>
+</section>
+<section class="section section--tight">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="ccard">
+        <span class="ic"><svg class="icon icon--lg"><use href="#i-phone"/></svg></span>
+        <h2>Телефони</h2>
+        <p style="color:var(--muted)">Попередній запис:</p>
+        <a class="big" href="{{ C.phone1_href }}">+38 {{ C.phone1 }}</a>
+        <p style="color:var(--muted)">Номери медичного центру:</p>
+        <a class="big" href="{{ C.phone2_href }}">+38 {{ C.phone2 }}</a>
+        <p>Email: <a href="mailto:{{ C.email }}">{{ C.email }}</a></p>
+        <button class="btn btn--soft" type="button" data-open="callback">Замовити зворотний дзвінок</button>
+      </div>
+      <div class="ccard">
+        <span class="ic"><svg class="icon icon--lg"><use href="#i-clock"/></svg></span>
+        <h2>Графік роботи</h2>
+        <dl class="hours">{% for d, h in C.hours %}<dt>{{ d }}</dt><dd>{{ h }}</dd>{% endfor %}</dl>
+        <h2 style="margin-top:10px">Онлайн-консультація</h2>
+        <p>Оберіть месенджер (у будні з 9:30 до 19:00):</p>
+        <div class="messengers"><a class="msg-btn msg-btn--light" href="{{ C.viber }}"><svg class="icon"><use href="#i-viber"/></svg>Viber {{ C.viber_num }}</a><a class="msg-btn msg-btn--light" href="{{ C.telegram }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-tg"/></svg>Telegram {{ C.telegram_num }}</a></div>
+      </div>
+      <div class="ccard">
+        <span class="ic"><svg class="icon icon--lg"><use href="#i-bus"/></svg></span>
+        <h2>Як доїхати</h2>
+        <ul>
+          <li><b>Маршрутки та автобуси:</b> №53, №16, №27 до вулиці Угорська.</li>
+          <li><b>Трамваї:</b> №4, №8 — зупинка перед Сихівським мостом, до вулиці Угорська (вихід до лікарні №8).</li>
+        </ul>
+        <a class="btn btn--ghost" href="{{ C.maps }}" target="_blank" rel="noopener" style="margin-top:auto"><svg class="icon"><use href="#i-pin"/></svg>Відкрити в Google Maps</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section section--tight section--plain">
+  <div class="container">
+    <div class="mapcard">
+      <div class="mapcard__art" aria-hidden="true">
+        <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice"><rect width="600" height="360" fill="#E6EEF2"/><g stroke="#fff" stroke-width="18" fill="none" stroke-linecap="round"><path d="M-20 250 C 140 220, 260 300, 620 180"/><path d="M180 -20 C 220 120, 260 220, 300 380"/><path d="M420 -20 L 380 380"/></g><g stroke="#fff" stroke-width="8" fill="none"><path d="M-20 90 L 620 130"/><path d="M60 -20 L 120 380"/><path d="M520 -20 C 500 140, 560 240, 540 380"/></g><path d="M-20 320 C 160 300, 340 340, 620 300" stroke="#B9DDF0" stroke-width="22" fill="none"/>{{ '' }}<g transform="translate(330 165)"><circle r="34" fill="#00A651" opacity=".18"/><path d="M0 18 C -16 0 -16 -8 -16 -12 A16 16 0 0 1 16 -12 C16 -8 16 0 0 18Z" fill="#00843F"/><circle cy="-12" r="6" fill="#fff"/></g></svg>
+      </div>
+      <div class="mapcard__body">
+        <h2>{{ C.address }}</h2>
+        <p>Медичний центр «Ехокор». Прийом за попереднім записом на фіксований час — без черг.</p>
+        <div class="phero__cta" style="margin-top:6px"><a class="btn btn--primary" href="{{ C.maps }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-pin"/></svg>Прокласти маршрут</a><button class="btn btn--ghost" type="button" data-open="booking">Записатися</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+{{ ui.booking_section() }}
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="hero" aria-labelledby="hero-t">
+  {{ echo('hero__echo', 'light', 18, 0) | safe }}
+  <div class="container">
+    <div class="hero__grid">
+      <div class="hero__text">
+        <h1 id="hero-t">Багатопрофільний медичний центр <span class="grad">«Ехокор»</span> у Львові</h1>
+        <p class="hero__lead">Консультації лікарів {{ counts.dirs }} напрямків, функціональна діагностика й УЗД та лабораторія сну — перша в Західній Україні. Для дорослих і дітей, з 2008 року.</p>
+        <div class="hero__cta">
+          <button class="btn btn--primary btn--lg" type="button" data-open="booking"><svg class="icon"><use href="#i-calendar"/></svg>Записатися на прийом</button>
+          <a class="btn btn--ghost btn--lg" href="{{ C.phone1_href }}"><svg class="icon"><use href="#i-phone"/></svg>{{ C.phone1 }}</a>
+        </div>
+        <div class="finder">
+          <span class="finder__label" id="finder-l">Знайдіть лікаря, послугу або симптом</span>
+          <button class="finder__box" type="button" data-open="search" aria-describedby="finder-l"><svg class="icon"><use href="#i-search"/></svg><span>Наприклад: невролог, ЕЕГ, УЗД серця…</span><kbd>Ctrl K</kbd></button>
+          <div class="chips">
+            <a class="chip" href="{{ u('/napryamki/kardiologiya/') }}">Кардіолог</a>
+            <a class="chip" href="{{ u('/napryamki/nevrologiya/') }}">Невролог</a>
+            <a class="chip" href="{{ u('/diagnostyka/eeg-elektroenczefalografiya/') }}">ЕЕГ</a>
+            <a class="chip" href="{{ u('/diagnostyka/polisomnografiya/') }}">Полісомнографія</a>
+            <a class="chip" href="{{ u('/uzd/eho-serczya/') }}">УЗД серця</a>
+            <a class="chip" href="{{ u('/kompleksni-obstezhennya/') }}">Чекап</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero__media">
+        <div class="hero__photo">
+          <img src="{{ u('/img/dsc05919-hd.webp') }}" alt="Лікарка проводить консультацію пацієнтки в кабінеті УЗД медичного центру Ехокор" width="1800" height="1200" fetchpriority="high">
+          <div class="hero__caption"><div><b>{{ C.address_short }}</b><br><span>Львів</span></div><a class="btn btn--light btn--sm" href="{{ C.maps }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-pin"/></svg>Маршрут</a></div>
+        </div>
+        <div class="float-card float-card--hours"><span class="ic"><svg class="icon"><use href="#i-clock"/></svg></span><div><b>Сьогодні приймаємо</b>Пн–Пт 08–19 · Сб 08–17</div></div>
+        <a class="float-card float-card--sleep" href="{{ u('/napryamki/somnologiya-2/') }}" style="text-decoration:none;color:var(--text)"><span class="ic"><svg class="icon"><use href="#i-moon"/></svg></span><div><b>Лабораторія сну</b>Полісомнографія, апное, храп, безсоння</div></a>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>з 2008</b><span>допомагаємо дорослим і дітям</span></div>
+      <div class="fact"><b>{{ counts.dirs }}</b><span>напрямків лікування</span></div>
+      <div class="fact"><b>{{ counts.docs }}</b><span>лікарів у команді</span></div>
+      <div class="fact"><b>{{ counts.diag }}</b><span>видів діагностики та УЗД</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="dirs-t">
+  <div class="container">
+    <div class="head">
+      <div class="head__text">
+        <span class="kicker">Послуги медичного центру</span>
+        <h2 id="dirs-t">Напрямки лікування</h2>
+        <p>Оберіть напрямок, щоб побачити, що лікує спеціаліст, ціни, лікарів і відповіді на часті запитання.</p>
+      </div>
+      <a class="link-arrow" href="{{ u('/napryamki/') }}">Усі напрямки та захворювання<svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="dirs">
+      {% for d in directions %}
+      {% if loop.first %}
+      <a class="dir dir--feature reveal" href="{{ u(d.path) }}">
+        {{ echo('echo', 'night', 14, 0.8) | safe }}
+        {% if d.icon %}<img src="{{ img(d.icon) }}" alt="" width="58" height="54">{% endif %}
+        <h3>{{ d.title }}</h3>
+        <p>Діагностика та лікування безсоння, хропіння, апное й інших розладів сну. Полісомнографія, MSLT тест, підбір СІПАП.</p>
+        <span class="dir__meta"><span>{{ d.conditions|length + d.diags|length }} послуг і станів</span><svg class="icon"><use href="#i-arrow"/></svg></span>
+      </a>
+      {% else %}
+      <a class="dir reveal" href="{{ u(d.path) }}">
+        {% if d.icon %}<img src="{{ img(d.icon) }}" alt="" width="58" height="54" loading="lazy">{% endif %}
+        <h3>{{ d.title }}</h3>
+        <span class="dir__meta"><span>{% if d.consult %}Консультація — {{ d.consult|price }}{% elif d.conditions %}{{ d.conditions|length }} станів{% else %}Консультація{% endif %}</span><svg class="icon"><use href="#i-arrow"/></svg></span>
+      </a>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--night" aria-labelledby="sleep-t">
+  {{ echo('sleep__echo', 'night', 20, 2.4) | safe }}
+  <div class="container sleep">
+    <div class="reveal">
+      <span class="kicker">Наш профільний напрямок</span>
+      <h2 id="sleep-t">Лабораторія сну, якій довіряють з перших років сомнології в Україні</h2>
+      <p class="sleep__lead">Коли діагностика розладів сну лише починала розвиватися в Україні, «Ехокор» уже працював у цьому напрямі. Ми єдині на Західній Україні займаємося діагностикою зупинки дихання уві сні (апное) та лікуванням храпу.</p>
+      <ul class="sleep__list">
+        <li><svg class="icon"><use href="#i-check"/></svg>Перші на заході України почали проводити полісомнографію та підбір СІПАП-обладнання</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Діагностика храпу та апное — у лабораторії або вдома</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Спільні огляди психологів-сомнотерапевтів і лікарів разом із полісомнографією</li>
+      </ul>
+      <div class="sleep__links">
+        {% for c in sleep.conditions + sleep.diags %}<a href="{{ u(c.href) }}">{{ c.title }}</a>{% endfor %}
+      </div>
+      <div class="sleep__cta">
+        <button class="btn btn--primary btn--lg" type="button" data-open="booking" data-ctx="Лабораторія сну">Записатися до сомнолога</button>
+        <a class="btn btn--outline-light btn--lg" href="{{ C.ai }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-ai"/></svg>AI-діагностика сну</a>
+      </div>
+    </div>
+    <div class="sleep__media reveal">
+      <img src="{{ img(sleep.image) }}" alt="Пацієнт у лабораторії сну" loading="lazy" width="600" height="750">
+      <div class="price-pills">
+        <div class="price-pill"><span>Консультація сомнолога</span><b>1 800 грн</b></div>
+        <div class="price-pill"><span>Діагностика храпу / апное вдома</span><b>3 900 грн</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="diag-t">
+  <div class="container">
+    <div class="head">
+      <div class="head__text">
+        <span class="kicker">Діагностика в одному місці</span>
+        <h2 id="diag-t">Обстеження без направлень у різні клініки</h2>
+        <p>Консультація лікаря й потрібні дослідження — в одному центрі. Ціни вказані з прайсу «Ехокор».</p>
+      </div>
+      <a class="link-arrow" href="{{ u('/tsiny/') }}">Повний прайс<svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="diag">
+      <div class="diag__col reveal">
+        <h3><svg class="icon icon--lg" style="color:var(--action)"><use href="#i-wave"/></svg>Функціональна діагностика<small>{{ diags|length }} методів</small></h3>
+        <ul class="rowlist">{% for x in diags %}<li><a href="{{ u(x.path) }}"><span>{{ x.title }}</span><small>{% if x.min_price %}від {{ x.min_price|price }}{% endif %}</small><svg class="icon"><use href="#i-arrow"/></svg></a></li>{% endfor %}</ul>
+      </div>
+      <div class="diag__col reveal" id="uzd">
+        <h3><svg class="icon icon--lg" style="color:var(--brand-blue)"><use href="#i-pulse"/></svg>УЗД<small>{{ uzds|length }} досліджень</small></h3>
+        <ul class="rowlist">{% for x in uzds[1:13] %}<li><a href="{{ u(x.path) }}"><span>{{ x.title }}</span><small>{% if x.min_price %}від {{ x.min_price|price }}{% endif %}</small><svg class="icon"><use href="#i-arrow"/></svg></a></li>{% endfor %}</ul>
+        <p style="margin-top:18px"><a class="link-arrow" href="{{ u('/diagnostika/') }}">Усі {{ uzds|length }} видів УЗД<svg class="icon"><use href="#i-arrow"/></svg></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--soft" aria-labelledby="ck-t">
+  <div class="container">
+    <div class="head">
+      <div class="head__text">
+        <span class="kicker">Check-up</span>
+        <h2 id="ck-t">Комплексні обстеження</h2>
+        <p>Для раннього виявлення захворювань і контролю здоров’я. Кожен чекап має базовий і розширений пакет.</p>
+      </div>
+      <a class="link-arrow" href="{{ u('/kompleksni-obstezhennya/') }}">Порівняти пакети<svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="ck-grid">
+      {% for c in cks %}
+      <a class="ck reveal" href="{{ u('/kompleksni-obstezhennya/') }}#{{ c.id }}">
+        <div class="ck__img"><img src="{{ u('/img/' ~ c.img) }}" alt="" loading="lazy" width="500" height="312"></div>
+        <div class="ck__body">
+          <h3>{{ c.title }}</h3>
+          <p>{{ c.text }}</p>
+          <div class="ck__price"><span>{{ c.packages|length }} пакети</span><b>від {{ c.from|price }}</b></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cb-h">
+  <div class="container">
+    <div class="callback reveal">
+      <img class="callback__art" src="{{ u('/img/thinking-couple.svg') }}" alt="" width="420" height="320" loading="lazy">
+      <div>
+        <h2 id="cb-h">Не знаєте, до кого записатися?</h2>
+        <p>Залиште номер телефону — адміністратор медичного центру передзвонить, допоможе з вибором лікаря та запише до спеціаліста.</p>
+        <form class="inline-form" data-form="callback" novalidate>
+          <input type="hidden" name="form" value="Зворотний дзвінок (не знаю до кого)">
+          <div class="field"><label class="sr-only" for="cbh-phone">Номер телефону</label><input class="input" id="cbh-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required data-phone><span class="field__err" role="alert">Вкажіть номер у форматі +38 0XX XXX XX XX</span></div>
+          <button class="btn btn--primary btn--lg" type="submit"><svg class="icon"><use href="#i-phone"/></svg>Передзвоніть мені</button>
+        </form>
+        <div class="form-success" role="status" aria-live="polite" style="text-align:left;padding:8px 0"><h3 data-success-title>Дякуємо!</h3><p data-success-text>Ми передзвонимо вам найближчим часом.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--plain" aria-labelledby="docs-t">
+  <div class="container">
+    <div class="head">
+      <div class="head__text">
+        <span class="kicker">Команда</span>
+        <h2 id="docs-t">Лікарі</h2>
+        <p>Фахівці з багаторічною клінічною практикою в державній і приватній медицині.</p>
+      </div>
+      {{ ui.carousel('docs', 'лікарі') }}
+    </div>
+    <div class="carousel">
+      <div class="carousel__track" id="docs" tabindex="0" aria-label="Лікарі медичного центру">
+        {% for d in doctors %}{{ ui.doc_card(d) }}{% endfor %}
+      </div>
+    </div>
+    <p style="margin-top:28px"><a class="btn btn--ghost" href="{{ u('/doctors/') }}">Усі лікарі та фільтр за спеціальністю<svg class="icon"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+{{ ui.why_section(soft=True) }}
+
+<section class="section" aria-labelledby="about-t">
+  <div class="container about">
+    <div class="about__text reveal">
+      <span class="kicker">Про центр</span>
+      <h2 id="about-t">Медичний центр «Ехокор»</h2>
+      <p>Багатопрофільний медичний центр у Львові, що об’єднує досвідчених лікарів провідних спеціальностей. Ми поєднуємо сучасні технології діагностики з різними підходами до лікування — щоб результат був максимальним, а одужання швидшим.</p>
+      <p>До лікаря можна записатися на фіксований час, без черг. Первинна консультація триває від 30 до 60 хвилин — лікар має час детально розпитати й оглянути пацієнта.</p>
+      <div class="license"><svg class="icon icon--lg"><use href="#i-shield"/></svg>{{ C.license }}</div>
+      <p><a class="link-arrow" href="{{ u('/information/about-us/') }}">Детальніше про центр<svg class="icon"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div class="gallery reveal">
+      {% for ph in photos[:3] %}<img src="{{ img(ph) }}" alt="Інтер’єр медичного центру Ехокор" loading="lazy" width="600" height="400">{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--soft" aria-labelledby="news-t">
+  <div class="container">
+    <div class="head">
+      <div class="head__text">
+        <span class="kicker">Блог і новини</span>
+        <h2 id="news-t">Лікарі пояснюють</h2>
+      </div>
+      <a class="link-arrow" href="{{ u('/blog/') }}">Усі статті<svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="posts-home">
+      {{ ui.post_card(posts[0], True) }}
+      <div class="posts-home__list">
+        {% for p in posts[1:4] %}
+        <a class="post-row" href="{{ u(p.path) }}">
+          {% if p.image %}<img src="{{ img(p.image) }}" alt="" loading="lazy" width="140" height="105">{% endif %}
+          <div><div class="post-card__meta"><time datetime="{{ p.published }}">{{ p.date_h }}</time></div><h3>{{ p.title }}</h3></div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{{ ui.booking_section() }}
+{% endblock %}

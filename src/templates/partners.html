@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% import 'partials/ui.html' as ui %}
+{% block main %}
+<section class="phero phero--simple">
+  {{ echo('phero__echo', 'light', 14, 2.9) | safe }}
+  <div class="container phero__grid"><div>
+    {{ ui.crumbs([{'title':'Головна','href':'/'},{'title':'Пацієнтам','href':'/information/'},{'title':'Партнери','href':None}]) }}
+    <h1>Партнери</h1>
+    <div class="phero__lead"><p>Медичний центр «Ехокор» співпрацює з провідними медичними, науковими та технологічними організаціями України. Така взаємодія дає змогу впроваджувати сучасні методи діагностики та обмінюватися професійним досвідом.</p></div>
+  </div></div>
+</section>
+<section class="section section--tight">
+  <div class="container">
+    <div class="partners">
+      {% for pt in partners %}
+      <a class="partner reveal" href="{{ pt.href }}" target="_blank" rel="noopener">
+        <div class="partner__logo">{% if pt.logo %}<img src="{{ img(pt.logo) }}" alt="" loading="lazy">{% endif %}</div>
+        <b>{{ pt.name }}</b>
+        <span>{{ pt.href.split('/')[2] }}<svg class="icon" style="width:14px;height:14px"><use href="#i-ext"/></svg></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{{ ui.why_section(soft=True) }}
+{% endblock %}
