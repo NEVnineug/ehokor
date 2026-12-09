@@ -1,9 +1,146 @@
 {% extends 'base.html' %}
 {% block main %}
-<section class="container nf">
-  <b>404</b>
-  <h1>Сторінку не знайдено</h1>
-  <p>Можливо, її перенесли. Скористайтеся пошуком або поверніться на головну.</p>
-  <div class="phero__cta" style="justify-content:center"><a class="btn btn--primary" href="{{ u('/') }}">На головну</a><button class="btn btn--ghost" type="button" data-open="search"><svg class="icon"><use href="#i-search"/></svg>Пошук</button></div>
+<style>
+.nf404{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--bg-soft) 0%,#fff 78%)}
+.nf404__echo{position:absolute;inset:auto 0 0 0;width:100%;height:70%;opacity:.55;pointer-events:none}
+.nf404__grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,72px);align-items:center;padding-block:clamp(48px,8vw,112px)}
+.nf404__code{display:inline-flex;align-items:center;gap:10px;font:700 13px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--link);background:var(--bg-sky);padding:8px 14px;border-radius:999px;margin-bottom:18px}
+.nf404__code i{width:8px;height:8px;border-radius:50%;background:var(--brand-orange);box-shadow:0 0 0 4px rgba(254,127,3,.18);animation:nfBlink 1.6s infinite}
+.nf404 h1{font:800 var(--fs-xl)/1.08 var(--f-display);color:var(--ink);letter-spacing:-.01em;margin:0 0 18px}
+.nf404 h1 .grad{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nf404__lead{font-size:var(--fs-m);line-height:1.55;color:var(--muted);max-width:46ch;margin:0 0 28px}
+.nf404__cta{display:flex;flex-wrap:wrap;gap:12px}
+.nf404__cta .btn{flex:0 0 auto}
+.nf404__label{font:600 13px/1 var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:34px 0 12px}
+.nf404__links{display:flex;flex-wrap:wrap;gap:8px}
+.nf404__links .chip{flex:0 0 auto}
+.nf404__links .chip:hover{border-color:var(--action);color:var(--action-press)}
+.nf404__phone{display:flex;align-items:center;gap:10px;margin-top:26px;color:var(--muted);font-size:15px}
+.nf404__phone a{color:var(--ink);font:700 16px/1 var(--f-display);text-decoration:none}
+.nf404__phone .icon{width:20px;height:20px;color:var(--action)}
+
+/* illustration */
+.nf404__art{position:relative;max-width:560px;width:100%;justify-self:center}
+.scan{position:relative;background:var(--night);border-radius:22px;padding:16px;box-shadow:var(--shadow-3),inset 0 0 0 1px rgba(255,255,255,.06)}
+.scan__bar{display:flex;justify-content:space-between;align-items:center;font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#7FA3B8;padding:4px 6px 12px}
+.scan__bar b{color:#BFF0F7;font-weight:700}
+.scan__rec{display:inline-flex;align-items:center;gap:6px}
+.scan__rec::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF6B5B;animation:nfBlink 1.2s infinite}
+.scan svg{display:block;width:100%;height:auto;border-radius:14px}
+.scan__beam{transform-origin:280px 34px;animation:nfSweep 4.8s ease-in-out infinite}
+.scan__trace{stroke-dasharray:900;stroke-dashoffset:900;animation:nfTrace 3.6s linear infinite}
+.scan__dot{display:none}
+@supports (offset-path:path("M0 0")){.scan__dot{display:inline}}
+.scan__dot{animation:nfDot 3.6s linear infinite;offset-path:path("M0 30 H120 l10 -4 l8 8 l10 -30 l10 40 l8 -14 H330 l10 -4 l8 8 l10 -30 l10 40 l8 -14 H560")}
+.scan__404{animation:nfPulse 3.6s ease-in-out infinite}
+.nf404__card{position:absolute;left:-28px;bottom:-30px;width:min(300px,72%);background:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-2);border:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--text);animation:nfFloat 6s ease-in-out infinite}
+.nf404__card h2{display:flex;align-items:center;gap:8px;font:700 13px/1 var(--f-display);text-transform:uppercase;letter-spacing:.08em;color:var(--link);margin:0 0 10px}
+.nf404__card h2 .icon{width:18px;height:18px}
+.nf404__card dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0}
+.nf404__card dt{color:var(--muted)}
+.nf404__card dd{margin:0;font-weight:650;color:var(--ink)}
+.nf404__card dd.ok{color:var(--action)}
+.nf404__card::after{content:"";position:absolute;right:16px;top:14px;width:46px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 20'%3E%3Cpath d='M2 14c5-9 8-9 9 0s5 3 8-4 6-6 8 2 7 4 9-3 6-2 8 2' fill='none' stroke='%231C75BC' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain;opacity:.6}
+.nf404__badge{position:absolute;right:-14px;top:-40px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 14px 8px 8px;box-shadow:var(--shadow-2);font:650 13.5px/1.2 var(--f-display);color:var(--ink);animation:nfFloat 7s ease-in-out -2s infinite}
+.nf404__badge span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--bg-mint);color:var(--action)}
+.nf404__badge .icon{width:18px;height:18px}
+
+@keyframes nfSweep{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
+@keyframes nfTrace{to{stroke-dashoffset:0}}
+@keyframes nfDot{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes nfPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes nfBlink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes nfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (max-width:900px){
+  .nf404__grid{grid-template-columns:1fr;padding-top:36px}
+  .nf404__art{order:-1;max-width:440px;margin:0 0 30px}
+  .nf404__card{left:8px;bottom:-26px}
+  .nf404__badge{right:6px;top:-30px}
+}
+@media (max-width:520px){
+  .nf404__card{display:none}
+  .nf404__art{max-width:340px;margin-bottom:18px}
+  .nf404__grid{padding-top:24px}
+  .nf404__badge{display:none}
+  .scan__bar span:last-child{display:none}
+  .nf404__cta .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .nf404 *{animation:none!important}
+  .scan__trace{stroke-dashoffset:0}
+}
+</style>
+<section class="nf404" aria-labelledby="nf-t">
+  <svg class="nf404__echo" viewBox="0 0 1280 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="nfEcho" x1="0" x2="1"><stop offset="0" stop-color="#00A651" stop-opacity="0"/><stop offset=".3" stop-color="#2BB673" stop-opacity=".5"/><stop offset=".65" stop-color="#27AAE1" stop-opacity=".45"/><stop offset="1" stop-color="#1C75BC" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#nfEcho)"><path d="M-40 300 C 260 180, 520 520, 820 330 S 1180 160, 1320 260" stroke-width="1.2" opacity=".5"/><path d="M-40 330 C 260 200, 520 545, 820 356 S 1180 190, 1320 286" stroke-width="1.5" opacity=".6"/><path d="M-40 360 C 260 226, 520 568, 820 382 S 1180 222, 1320 312" stroke-width="1.8" opacity=".7"/><path d="M-40 390 C 260 258, 520 590, 820 408 S 1180 256, 1320 338" stroke-width="1.2" opacity=".8"/><path d="M-40 420 C 260 294, 520 610, 820 434 S 1180 290, 1320 364" stroke-width="1.5" opacity=".7"/><path d="M-40 450 C 260 334, 520 630, 820 460 S 1180 324, 1320 390" stroke-width="1.8" opacity=".6"/><path d="M-40 480 C 260 376, 520 650, 820 486 S 1180 358, 1320 416" stroke-width="1.2" opacity=".5"/></g></svg>
+  <div class="container nf404__grid">
+    <div class="nf404__text">
+      <span class="nf404__code"><i aria-hidden="true"></i>Помилка 404</span>
+      <h1 id="nf-t">Сторінку не виявлено — <span class="grad">навіть на УЗД</span></h1>
+      <p class="nf404__lead">Ми уважно просканували сайт, але за цією адресою нічого немає. Можливо, сторінку перенесли або в посиланні є помилка. Без паніки — ось куди можна перейти.</p>
+      <div class="nf404__cta">
+        <a class="btn btn--primary btn--lg" href="{{ u('/') }}"><svg class="icon"><use href="#i-home"/></svg>На головну</a>
+        <button class="btn btn--ghost btn--lg" type="button" data-open="search"><svg class="icon"><use href="#i-search"/></svg>Знайти лікаря чи послугу</button>
+      </div>
+      <p class="nf404__label">Найчастіше шукають</p>
+      <nav class="nf404__links" aria-label="Популярні розділи">
+        <a class="chip" href="{{ u('/napryamki/') }}">Напрямки</a>
+        <a class="chip" href="{{ u('/diagnostika/') }}">Діагностика та УЗД</a>
+        <a class="chip" href="{{ u('/napryamki/somnologiya-2/') }}">Лабораторія сну</a>
+        <a class="chip" href="{{ u('/doctors/') }}">Лікарі</a>
+        <a class="chip" href="{{ u('/kompleksni-obstezhennya/') }}">Чекапи</a>
+        <a class="chip" href="{{ u('/tsiny/') }}">Ціни</a>
+        <a class="chip" href="{{ u('/kontakty/') }}">Контакти</a>
+      </nav>
+      <p class="nf404__phone"><svg class="icon"><use href="#i-phone"/></svg>Або запишіться телефоном: <a href="tel:+380988814499">098 881 4499</a></p>
+    </div>
+
+    <div class="nf404__art" aria-hidden="true">
+      <div class="scan">
+        <div class="scan__bar"><span class="scan__rec">Сканування</span><span>Об’єкт: <b>сторінка</b></span><span>Ехокор · 2008</span></div>
+        <svg viewBox="0 0 560 400" focusable="false">
+          <defs>
+            <radialGradient id="nfFan" cx="50%" cy="0%" r="95%"><stop offset="0" stop-color="#1E4A63"/><stop offset=".7" stop-color="#143247"/><stop offset="1" stop-color="#0E2433"/></radialGradient>
+            <linearGradient id="nfBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4DC5D8" stop-opacity=".55"/><stop offset="1" stop-color="#4DC5D8" stop-opacity="0"/></linearGradient>
+            <linearGradient id="nfText" x1="0" x2="1"><stop offset="0" stop-color="#2BB673"/><stop offset=".55" stop-color="#27AAE1"/><stop offset="1" stop-color="#4DC5D8"/></linearGradient>
+            <clipPath id="nfFanClip"><path d="M280 34 L64 300 A300 300 0 0 0 496 300 Z"/></clipPath>
+            <pattern id="nfSpeck" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1" fill="#9FD4E3" opacity=".22"/><circle cx="10" cy="9" r=".8" fill="#9FD4E3" opacity=".16"/><circle cx="6" cy="12" r=".6" fill="#fff" opacity=".12"/></pattern>
+          </defs>
+          <rect width="560" height="400" fill="#0B1E2B"/>
+          <!-- grid -->
+          <g stroke="#1B3A4E" stroke-width="1"><path d="M0 100H560M0 200H560M0 300H560M140 0V400M280 0V400M420 0V400" opacity=".55"/></g>
+          <!-- fan -->
+          <path d="M280 34 L64 300 A300 300 0 0 0 496 300 Z" fill="url(#nfFan)" stroke="#2E5C74" stroke-width="1.2"/>
+          <g clip-path="url(#nfFanClip)">
+            <rect width="560" height="400" fill="url(#nfSpeck)"/>
+            <g fill="none" stroke="#4DC5D8" stroke-opacity=".18"><path d="M120 150 A220 220 0 0 0 440 150"/><path d="M96 200 A250 250 0 0 0 464 200"/><path d="M78 250 A280 280 0 0 0 482 250"/></g>
+            <text class="scan__404" x="280" y="226" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="118" fill="url(#nfText)" letter-spacing="4">404</text>
+            <ellipse cx="280" cy="270" rx="70" ry="10" fill="#4DC5D8" opacity=".08"/>
+            <path class="scan__beam" d="M280 34 L262 340 L298 340 Z" fill="url(#nfBeam)"/>
+          </g>
+          <!-- probe -->
+          <rect x="256" y="14" width="48" height="22" rx="8" fill="#24465C" stroke="#4DC5D8" stroke-opacity=".5"/>
+          <!-- side scales -->
+          <g fill="#7FA3B8" font-family="Manrope,Arial,sans-serif" font-size="10"><text x="20" y="104">2 см</text><text x="20" y="204">4 см</text><text x="20" y="304">6 см</text></g>
+          <g fill="#7FA3B8" font-family="Manrope,Arial,sans-serif" font-size="10" text-anchor="end"><text x="540" y="40">FR 32</text><text x="540" y="56">GN 58%</text><text x="540" y="72">D 6.0</text></g>
+          <!-- ECG strip -->
+          <g transform="translate(0 342)">
+            <path d="M0 30 H560" stroke="#1B3A4E"/>
+            <path class="scan__trace" d="M0 30 H120 l10 -4 l8 8 l10 -30 l10 40 l8 -14 H330 l10 -4 l8 8 l10 -30 l10 40 l8 -14 H560" fill="none" stroke="#2BB673" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle class="scan__dot" r="4" fill="#BFF7D3"/>
+            <text x="548" y="16" text-anchor="end" fill="#2BB673" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="13">♥ 72</text>
+          </g>
+        </svg>
+      </div>
+      <div class="nf404__badge"><span><svg class="icon"><use href="#i-heart"/></svg></span>З вами все гаразд</div>
+      <div class="nf404__card">
+        <h2><svg class="icon"><use href="#i-file"/></svg>Висновок</h2>
+        <dl>
+          <dt>Сторінка:</dt><dd>не виявлена</dd>
+          <dt>Причина:</dt><dd>застаріле посилання</dd>
+          <dt>Рекомендація:</dt><dd class="ok">перейти на головну</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
 </section>
 {% endblock %}
